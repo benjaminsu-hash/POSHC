@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Forms</title>
+</head>
+<body>
+  <!--
+    Hidden copy of the Parent Acknowledgement form so Netlify can detect it at deploy time.
+    The visible form is loaded by /portal.js from /acknowledgement/content.html.
+    Field names here MUST match that form exactly.
+  -->
+  <form name="acknowledgement" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="acknowledgement">
+    <input type="hidden" name="record-type">
+    <input type="hidden" name="service">
+    <input name="bot-field">
+    <input name="family-name">
+    <input name="parent-names">
+    <input name="children-names">
+    <input name="signature">
+    <input type="hidden" name="signature-image">
+    <input type="checkbox" name="agree" value="yes">
+  </form>
+</body>
+</html>

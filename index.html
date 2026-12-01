@@ -3,93 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>POSHC – Out of School Hours Care</title>
-  <meta name="description" content="POSHC provides safe, fun and engaging before school, after school and vacation care for children.">
-  <link rel="icon" type="image/png" href="images/logo.png">
+  <title>POSHC – Paradise Out Of School Hours Care</title>
+  <meta name="description" content="Welcome to POSHC. Choose Cedar College or Vacation Care to find policies and information, the parent app, enrolment and current program.">
+  <link rel="icon" type="image/png" href="/images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="logo" href="#top"><img src="images/logo.png" alt="POSHC" width="901" height="342"></a>
-      <nav class="nav" aria-label="Main">
-        <a href="#about">About</a>
-        <a href="#programs">Programs</a>
-        <a href="#hours">Hours &amp; Fees</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <div class="header-actions">
-        <!-- TODO: replace # with the real parent portal URL -->
-        <a class="btn btn-outline" href="#" id="parent-portal">Parent Portal</a>
-        <!-- TODO: replace # with the real enrolment form URL -->
-        <a class="btn btn-primary" href="#" id="enrol-now">Enrol Now</a>
-      </div>
-    </div>
-  </header>
-
-  <main id="top">
-    <section class="hero">
-      <div class="container">
-        <h1>Paradise Out Of School Hours Care</h1>
-        <p class="lead">POSHC offers quality out of school hours care where children play, learn and make friends while you’re at work.</p>
-        <a class="btn btn-primary btn-lg" href="#" id="enrol-hero">Enrol Now</a>
-      </div>
-    </section>
-
-    <section id="about" class="section">
-      <div class="container">
-        <h2>About our program</h2>
-        <p class="section-intro">Our caring, qualified educators create a welcoming environment where every child feels included and inspired.</p>
-        <div class="cards">
-          <article class="card"><h3>Safe &amp; supervised</h3><p>Trained staff, secure sign-in and out, and clear child safety practices.</p></article>
-          <article class="card"><h3>Play-based learning</h3><p>Sport, arts, cooking, games and free play that build confidence and skills.</p></article>
-          <article class="card"><h3>Homework help</h3><p>A quiet space and friendly support to get homework done before home time.</p></article>
-          <article class="card"><h3>Healthy snacks</h3><p>Nutritious afternoon tea provided every session.</p></article>
+  <main>
+    <section class="welcome-art hero-photo" style="--banner-image: url('/images/banner.jpg'); --banner-position: center 52%;">
+      <div class="container welcome-grid">
+        <div class="welcome-left">
+          <h1 class="welcome-title">
+            <span class="sr-only">Welcome to POSHC</span>
+            <span class="jumble" id="jumble" aria-hidden="true" style="aspect-ratio: 1016 / 1186">
+              <span class="piece" style="left:17.421%;top:0.0%;width:35.236%;height:45.7%"><img src="/images/welcome/p.png" alt="" draggable="false"></span>
+              <span class="piece" style="left:51.575%;top:13.575%;width:35.138%;height:30.27%"><img src="/images/welcome/o.png" alt="" draggable="false"></span>
+              <span class="piece" style="left:0.0%;top:34.317%;width:27.264%;height:39.376%"><img src="/images/welcome/s.png" alt="" draggable="false"></span>
+              <span class="piece" style="left:60.531%;top:39.207%;width:39.469%;height:46.965%"><img src="/images/welcome/h.png" alt="" draggable="false"></span>
+              <span class="piece" style="left:30.61%;top:41.4%;width:35.335%;height:30.354%"><img src="/images/welcome/c.png" alt="" draggable="false"></span>
+              <span class="piece" style="left:18.307%;top:71.754%;width:30.709%;height:26.307%"><img src="/images/welcome/circle.png" alt="" draggable="false"></span>
+              <span class="piece" style="left:49.114%;top:73.693%;width:13.878%;height:17.622%"><img src="/images/welcome/bar.png" alt="" draggable="false"></span>
+              <span class="piece" style="left:55.512%;top:90.725%;width:10.827%;height:9.275%"><img src="/images/welcome/dot.png" alt="" draggable="false"></span>
+            </span>
+          </h1>
+        </div>
+        <div class="welcome-right">
+          <p class="lead">Welcome to Paradise Out Of School Hours Care. Choose your service to find everything you need.</p>
+          <div class="portal-buttons">
+            <a class="portal-btn" href="/cedar/">Cedar College</a>
+            <a class="portal-btn" href="/vacation-care/">Vacation Care</a>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="programs" class="section section-alt">
-      <div class="container">
-        <h2>Our programs</h2>
-        <div class="cards">
-          <article class="card"><h3>Before School Care</h3><p>A calm, friendly start to the day with breakfast and activities.</p></article>
-          <article class="card"><h3>After School Care</h3><p>Activities, snacks and supervised play from school pick-up until evening.</p></article>
-          <article class="card"><h3>Vacation Care</h3><p>Full-day programs with excursions and themed activities during school holidays.</p></article>
-        </div>
-      </div>
-    </section>
-
-    <section id="hours" class="section">
-      <div class="container">
-        <h2>Hours &amp; fees</h2>
-        <ul class="info-list">
-          <li><strong>Open:</strong> 6:30am – 6:00pm</li>
-          <li><strong>Fees:</strong> Contact us for current rates and subsidy information.</li>
-        </ul>
-        <p class="note">Fee details are placeholders – update with your real rates.</p>
-      </div>
-    </section>
-
-    <section id="contact" class="section section-alt">
-      <div class="container">
-        <h2>Get in touch</h2>
-        <p>Questions about places or a tour? We’d love to hear from you.</p>
-        <p class="contact-line"><strong>Phone:</strong> <a href="tel:0433013304">0433 013 304</a><br>
-           <strong>Email:</strong> <a href="mailto:info@example.com">info@example.com</a> <em>(placeholder)</em></p>
-        <a class="btn btn-primary" href="#" id="enrol-contact">Enrol Now</a>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p>&copy; <span id="year">2026</span> POSHC. All rights reserved.</p>
+      <p>Paradise OSHC is run by Futures Church &middot; 57 Darley Rd, Paradise SA 5075 &middot; <a href="tel:0420244150">0420 244 150</a> &middot; <a href="mailto:poshc@futures.family">poshc@futures.family</a></p>
+      <p>&copy; <span id="year">2026</span> POSHC</p>
     </div>
   </footer>
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="/welcome-art.js"></script>
 </body>
 </html>

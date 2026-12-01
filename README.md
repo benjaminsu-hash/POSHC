@@ -4,7 +4,39 @@ One-page landing site for the POSHC out of school hours care program.
 
 Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python3 -m http.server` and visit http://localhost:8000.
 
+## Site structure
+- `/` Welcome page: the POSHC letters artwork (each letter and the circle logo is a separate PNG in `images/welcome/`) that scatters away from the cursor or a tap and springs back, then two stacked buttons: **Cedar College** and **Vacation Care**. The classroom photo (`images/banner.jpg`) sits behind the whole welcome area, under a dark layer. The effect is in `welcome-art.js` (turned off for people who prefer reduced motion). To change how strong it is, edit the numbers in `push()` and `tick()`.
+- `/cedar/` and `/vacation-care/` portals with four tabs: **Enrolment**, **Policies & Information** (on desktop the left list drops down to every policy section, with an orange Parent Acknowledgement row at the end; on phones there are Policies and Parent Acknowledgement buttons inside the section), **Spike**, **Current Program**. On desktop it is a list on the left with the chosen section on the right (Enrolment shown first). The script finds tabs by `data-kind` (`policies`, `spike`) rather than by position, so tabs can be reordered in the HTML. On phones it is expandable rows, all closed.
+- Headers: the welcome page has none. The portal pages have no header bar; the logo and the "All services" back button float over the photo banner (`site-header--float`). The enquiry, thank-you and admin pages keep the black header bar.
+- `handbook/content.html` is the Policies & Information text (formerly the Family Handbook; the folder name is unchanged). Parts marked `data-s="cedar"` or `data-s="vac"` show for that service only. Edit it once and both portals update.
+- `acknowledgement/content.html` is the Parent Acknowledgement form. Submissions are saved to the `acknowledgements` table by `netlify/functions/save-submission.mts`. Parents draw a signature (saved as a small PNG in `signature_image`) and also type their name. `__forms.html` is a hidden copy of the form so Netlify detects it at deploy time; keep its field names identical.
+- Parent Acknowledgement is promoted three ways (all in `portal.js`): an orange "Action needed" banner above the policies, a button after the last policy section, and a "Required" tag on the list row / phone button. After a family submits, those switch to "Done" on that device only (remembered in the browser). The site has no parent login, so it can't force completion or know who hasn't done it; compare the admin list against enrolments.
+- Enrolment tab (first tab): four steps plus a download button. The PDFs are in `forms/` (`POSHC-Cedar-Enrolment-Form.pdf`, `POSHC-Vacation-Care-Enrolment-Form.pdf`). To update a form, replace the file with the same name. The wording is in `cedar/index.html` and `vacation-care/index.html`.
+- Welcome Guide tab (both portals, after Policies & Information): content from the "Welcome to POSHC" brochure is in `guide/content.html`. Each `<section>` with an `id` and `data-title` becomes an entry in the dropdown in the left list. Parts marked `data-s="cedar"` or `data-s="vac"` show for that portal only (Where to find us is different for each); a whole section can be hidden for one portal by adding `data-s="cedar"` to the `<section>`. Reception students, Managing your bookings, Green wristband and Vacation Care are Cedar College only.
+- `spike/content.html` is the Spike parent app guide. Each `<section>` with a `data-title` becomes an entry in the Spike dropdown in the left list (desktop), so add `id` and `data-title` to any new section.
+- Spike content is the Spike parent app guide (Open Spike link taken from the QR code in the Spike presentation)
+- `portal.js` loads those two files into the portals and builds the "Jump to" list
+- `/enquiry.html?service=cedar|vacation` enquiry form (Netlify Form). Not linked from the portals for now.
+- `/admin/` enquiries admin (login required)
+
+- Logo: `images/logo.png` (light green) is used in the black header and as the browser tab icon.
+
 ## To do
-- Set the **Enrol Now** link (`#enrol-now`, `#enrol-hero`, `#enrol-contact` in `index.html`)
-- Set the **Parent Portal** link (`#parent-portal` in `index.html`)
-- Replace placeholder hours, fees and contact details
+- Banner photo: `images/banner.jpg` (already cropped to remove the dark door frames on both sides) is used on both portals and the welcome page. To change it, replace the file (about 1800px wide, under 400 KB), or use a different file per portal by editing the `--banner-image` in `cedar/index.html` and `vacation-care/index.html`. `--banner-position` sets which part of the photo shows.
+- Add the current program for each service (the Current Program row in `cedar/index.html` and `vacation-care/index.html`)
+- Have the client proof-read the Policies & Information text (drafted from the Cedar and Vac Care family handbook PDFs)
+
+## Enquiries admin (`/admin/`)
+Enquiry form submissions are saved to a Netlify Database (Postgres) table `enquiries` by `netlify/functions/save-enquiry.mts` (schema in `netlify/database/migrations/`). The admin page reads and manages them behind a Netlify Identity login (role `admin`): change status (new/contacted/enrolled/closed), add internal notes, delete, export CSV.
+
+Enquiries older than 12 months are deleted automatically on the 1st of each month (`purge-old-enquiries.mts`, change `RETENTION_MONTHS` to adjust).
+
+One-time Netlify setup (dashboard only, after this is merged and deployed):
+1. **Forms → Enable form detection**, then redeploy.
+2. **Project configuration → Identity → Enable Identity**, set registration to **Invite only**.
+3. **Identity → Users → Invite users** (client's email). Accept the invite, then edit the user and add the role `admin`.
+4. **Forms → Notifications → Add notification → Email** to `poshc@futures.family`, so each acknowledgement (and enquiry) is also emailed. Do this for the `acknowledgement` form at least.
+
+Only enquiries received after this is deployed appear in `/admin/`; earlier ones stay in the Netlify Forms tab.
+
+The database is provisioned and migrations applied automatically on the first deploy to `main` (needs a Credit-based Netlify plan). Never edit an applied migration; add a new one instead.

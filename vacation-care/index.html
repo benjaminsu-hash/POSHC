@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vacation Care – POSHC</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-service="vacation">
+  <header class="site-header site-header--float">
+    <div class="container header-inner">
+      <a class="logo" href="/"><img src="/images/logo.png" alt="POSHC" width="901" height="342"></a>
+      <div class="header-actions"><a class="btn btn-outline" href="/">&larr; All services</a></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Banner. To add a photo: add the class "has-photo" and style="--banner-image: url('/images/YOUR-PHOTO.jpg')" -->
+    <section class="banner has-photo" style="--banner-image: url('/images/banner.jpg'); --banner-position: center 57%;">
+      <div class="container banner-inner">
+        <h1>Vacation Care</h1>
+        <p>Full-day care during the school holidays, Monday to Friday, 6:30am to 6:00pm at 57 Darley Rd, Paradise.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="portal">
+        <div class="acc">
+          <details class="acc-item" data-kind="enrolment" open>
+            <summary><h2>Enrolment</h2></summary>
+            <div class="acc-body" id="enrol-body">
+              <p class="section-intro">Enrolling your child is done on paper. It only takes four simple steps.</p>
+              <ol class="steps">
+                <li><strong>Download</strong> the enrolment form using the button below.</li>
+                <li><strong>Print</strong> it out.</li>
+                <li><strong>Fill it out</strong> and attach the documents listed on the first page.</li>
+                <li><strong>Hand it in</strong> to the office in person, or <strong>scan</strong> it and email it to <a href="mailto:poshc@futures.family">poshc@futures.family</a>.</li>
+              </ol>
+              <p><a class="btn btn-primary btn-lg" href="/forms/POSHC-Vacation-Care-Enrolment-Form.pdf" download>Download the enrolment form (PDF)</a></p>
+              <p class="note">Vacation Care enrolment form &middot; PDF, 24 pages. If you need help filling it out, call us on <a href="tel:0420244150">0420 244 150</a>.</p>
+            </div>
+          </details>
+
+          <details class="acc-item" data-kind="policies">
+            <summary><h2>Policies &amp; Information</h2></summary>
+            <div class="acc-body handbook" id="policies-panel">
+              <!-- Sub-tabs (Policies / Parent Acknowledgement) are added by /portal.js -->
+              <div id="handbook-body"><p>Loading…</p></div>
+              <div id="ack-body" hidden><p>Loading…</p></div>
+            </div>
+          </details>
+
+          <details class="acc-item" data-kind="guide">
+            <summary><h2>Welcome Guide</h2></summary>
+            <div class="acc-body handbook" id="guide-body"><p>Loading…</p></div>
+          </details>
+
+          <details class="acc-item" data-kind="spike">
+            <summary><h2>Spike</h2></summary>
+            <div class="acc-body handbook" id="spike-body"><p>Loading…</p></div>
+          </details>
+
+
+
+          <details class="acc-item">
+            <summary><h2>Current Program</h2></summary>
+            <div class="acc-body">
+              <!-- TODO: add the current Vacation Care program (PDF, image or link) -->
+              <p><strong>Coming soon.</strong> The current program will appear here once it’s uploaded.</p>
+            </div>
+          </details>
+        </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><a href="tel:0420244150">0420 244 150</a> &middot; <a href="mailto:poshc@futures.family">poshc@futures.family</a></p>
+      <p>&copy; <span id="year">2026</span> POSHC</p>
+    </div>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="/portal.js"></script>
+</body>
+</html>
