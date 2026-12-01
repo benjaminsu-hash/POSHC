@@ -122,6 +122,9 @@
 
   const key = service === 'cedar' ? 'cedar' : 'vac';       // matches data-s="cedar" / data-s="vac"
 
+  // Sections edited from the admin page replace the original text. If this can't be fetched the original text shows.
+  const saved = fetch('/api/content' + (/[?&]edit=1/.test(location.search) ? '?t=' + Date.now() : '')).then((r) => (r.ok ? r.json() : null)).then((d) => (d && d.sections) || {}).catch(() => ({}));
+
   async function load(id, url) {
     const el = document.getElementById(id);
     if (!el) return;                       // this portal doesn't have that tab
@@ -129,6 +132,14 @@
       const res = await fetch(url);
       if (!res.ok) throw new Error(res.status);
       el.innerHTML = await res.text();
+      const prefix = { 'handbook-body': 'handbook', 'spike-body': 'spike', 'guide-body': 'guide' }[id];
+      if (prefix) {
+        const edits = await saved;
+        el.querySelectorAll(':scope > section[id]').forEach((sec) => {
+          const html = edits[prefix + ':' + sec.id];
+          if (typeof html === 'string') sec.innerHTML = html;
+        });
+      }
     } catch {
       el.innerHTML = '<p>Sorry, this section could not be loaded. Please refresh the page or contact us on <a href="tel:0420244150">0420 244 150</a>.</p>';
       return;
@@ -137,6 +148,13 @@
       if (!n.dataset.s.split(' ').includes(key)) n.hidden = true;
     });
   }
+
+  saved.then((edits) => {
+    [['enrol-body', 'enrol:' + service], ['program-body', 'program:' + service]].forEach(([id, k]) => {
+      const el = document.getElementById(id);
+      if (el && typeof edits[k] === 'string') el.innerHTML = edits[k];
+    });
+  });
 
   await Promise.all([
     load('handbook-body', '/handbook/content.html'),
@@ -462,6 +480,8 @@
     }
   }
 
+  await saved;
+  window.__portalReady = true;   // the admin editor waits for this
   ready = true;
   requestAnimationFrame(updateSpy);
 })();

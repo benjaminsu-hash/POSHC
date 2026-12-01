@@ -15,3 +15,11 @@ export async function requireAdmin(req: Request, mutating = false): Promise<Resp
   if (!roles.includes("admin")) return new Response("Forbidden", { status: 403 })
   return null
 }
+
+// Same check as requireAdmin, but also returns the admin's email (for "saved by").
+export async function requireAdminUser(req: Request, mutating = false): Promise<{ denied: Response | null; email: string }> {
+  const denied = await requireAdmin(req, mutating)
+  if (denied) return { denied, email: "" }
+  const user: any = await getUser()
+  return { denied: null, email: String(user?.email ?? "").slice(0, 320) }
+}

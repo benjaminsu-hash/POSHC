@@ -26,6 +26,15 @@ Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python
 - Add the current program for each service (the Current Program row in `cedar/index.html` and `vacation-care/index.html`)
 - Have the client proof-read the Policies & Information text (drafted from the Cedar and Vac Care family handbook PDFs)
 
+## Editing the website text (`/admin/` → Edit website)
+The admin page has an **Edit website** tab: the real Cedar College or Vacation Care page, where the text of every section can be edited in place (Enrolment, each Policies & Information section, each Welcome Guide section, each Spike section and Current Program). Each section has its own **Save this section** bar, and **Save all changes** sits at the top. Saved text goes live straight away (no deploy needed) and every save is kept under **History**, where an older version can be restored. **Back to original** removes the edit and shows the text from the site files again. **Add file / picture** uploads a PDF or picture (up to 5 MB) and inserts a link or the picture.
+- Edits are stored in the database (`content_sections`, `content_versions`), not in the site files. The page fetches them from `/api/content` (cached on Netlify's CDN for a few minutes, cleared on every save) and swaps them in over the original text (`portal.js`). If that request fails, visitors see the original text.
+- Policies, Welcome Guide and Spike text is shared by both services (edit once); parts marked for one service only (for example the Cedar College address) are edited while viewing that service. Enrolment and Current Program are separate for each service.
+- Only plain page content is kept (headings, paragraphs, lists, links, tables, pictures). Anything else is removed when saving (`netlify/lib/content.mts`).
+- Uploaded files are stored in Netlify Blobs and served from `/uploads/...`.
+- The Parent Acknowledgement form and the printed copy are not editable here, because they are what parents agree to.
+- Needs a production deploy to be published once so the new database tables are created.
+
 ## Enquiries admin (`/admin/`)
 The Enquiries tab is switched off for now (no page links to the enquiry form), so `/admin/` shows only Acknowledgements. To bring it back, set `SHOW_ENQUIRIES = true` near the top of the script in `admin/index.html`.
 
