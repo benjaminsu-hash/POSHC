@@ -372,3 +372,11 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
   /* When the dropdown is open, the dot sits on the section inside it, not on the parent */
   .side button.has-sub[aria-expanded="true"]::before { display: none; }
 }
+
+/* Main tabs (Policies & Information, Spike, Current Program): orange fill when current. The dot is only for the smaller sections. */
+@media (min-width: 900px) {
+  .side > ul > li > button { padding-left: 16px; }
+  .side > ul > li > button[aria-current="true"] { background: var(--salmon); font-weight: 700; box-shadow: none; }
+  .side > ul > li > button[aria-current="true"]:hover { background: var(--salmon-dark); }
+  .side > ul > li > button[aria-current="true"]::before { display: none; }
+}
