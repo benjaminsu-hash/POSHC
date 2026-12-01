@@ -136,9 +136,6 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 .handbook a.btn { color: var(--ink); text-decoration: none; }
 .handbook address { font-style: normal; background: var(--green); padding: 16px 20px; border-radius: 16px; }
 .handbook [hidden] { display: none !important; }
-.svc-switch { display: inline-flex; gap: 8px; margin: 16px 0 24px; flex-wrap: wrap; }
-.svc-switch a { text-decoration: none; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--ink); font-weight: 700; color: var(--ink); }
-.svc-switch a[aria-current="true"] { background: var(--ink); color: #fff; }
 .toc { background: var(--green); border-radius: 20px; padding: 18px 22px; }
 .toc ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .toc a { display: inline-block; background: #fff; border-radius: 999px; padding: 4px 14px; text-decoration: none; font-size: .9rem; font-weight: 500; color: var(--ink); }

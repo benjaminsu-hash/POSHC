@@ -24,11 +24,6 @@
         <h1 class="dash-title">Family Handbook</h1>
         <p class="section-intro" id="intro">Everything families need to know about POSHC.</p>
 
-        <div class="svc-switch" role="group" aria-label="Choose service">
-          <a href="?service=cedar" data-svc="cedar">Cedar College</a>
-          <a href="?service=vac" data-svc="vac">Vacation Care</a>
-        </div>
-
         <nav class="toc" aria-label="Handbook contents"><strong>Jump to</strong><ul id="toc"></ul></nav>
 
         <!-- ============ WELCOME ============ -->
@@ -416,9 +411,8 @@
       document.getElementById('portal-link').textContent = 'Back to ' + name;
       document.title = 'Family Handbook – ' + name + ' – POSHC';
     }
-    document.querySelectorAll('.svc-switch a').forEach(a => {
-      if (a.dataset.svc === svc) a.setAttribute('aria-current', 'true');
-    });
+    // No valid service chosen: send people to the welcome page to pick one
+    if (!svc) location.replace('/');
 
     // Build the contents list
     const toc = document.getElementById('toc');
