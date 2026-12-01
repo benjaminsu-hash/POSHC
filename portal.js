@@ -22,7 +22,9 @@
   side.setAttribute('aria-label', 'Sections');
   const sideList = document.createElement('ul');
   const sideSub = {};        // the two sub-items under Policies & Information
-  let sideSubList = null;
+  let sideSubList = null;    // the list of policy sections (filled once the text has loaded)
+  let sideDrop = null;       // wrapper: section list + the green Parent Acknowledgement button
+  const sideSections = {};   // section id -> its button in the left list
   let subOpen = true;        // is the Policies & Information dropdown open?
   const sideButtons = items.map((item, i) => {
     const li = document.createElement('li');
@@ -35,21 +37,20 @@
     });
     li.append(b);
     if (i === 0) {
-      // Dropdown under Policies & Information
+      // Dropdown under Policies & Information: every section, then a green Parent Acknowledgement button
       b.classList.add('has-sub');
+      sideDrop = document.createElement('div');
+      sideDrop.className = 'side-drop';
       sideSubList = document.createElement('ul');
       sideSubList.className = 'side-sub';
-      [['policies', 'Policies'], ['ack', 'Parent Acknowledgement']].forEach(([id, label]) => {
-        const li2 = document.createElement('li');
-        const sb = document.createElement('button');
-        sb.type = 'button';
-        sb.textContent = label;
-        sb.addEventListener('click', () => { subOpen = true; select(0); showSub(id); });
-        sideSub[id] = sb;
-        li2.append(sb);
-        sideSubList.append(li2);
-      });
-      li.append(sideSubList);
+      const ackBtn = document.createElement('button');
+      ackBtn.type = 'button';
+      ackBtn.className = 'side-ack';
+      ackBtn.textContent = 'Parent Acknowledgement';
+      ackBtn.addEventListener('click', () => { subOpen = true; select(0); showSub('ack'); items[0].scrollIntoView({ block: 'start' }); });
+      sideSub.ack = ackBtn;
+      sideDrop.append(sideSubList, ackBtn);
+      li.append(sideDrop);
     }
     sideList.append(li);
     return b;
@@ -65,7 +66,7 @@
     }
     sideButtons.forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
     const open = desktop.matches && current === 0 && subOpen;
-    sideSubList.hidden = !open;
+    sideDrop.hidden = !open;
     sideButtons[0].setAttribute('aria-expanded', String(open));
   }
   function select(i) { current = i; layout(); }
@@ -200,6 +201,35 @@
     document.getElementById('handbook-body').prepend(nav);
   }
 
+  // Left list: one entry per policy section, with the current one highlighted as you scroll
+  sections.forEach((sec) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = sec.dataset.title;
+    b.setAttribute('aria-current', 'false');
+    b.addEventListener('click', () => {
+      subOpen = true;
+      select(0);
+      showSub('policies');
+      sec.scrollIntoView({ block: 'start' });
+    });
+    sideSections[sec.id] = b;
+    li.append(b);
+    sideSubList.append(li);
+  });
+  // Highlight the section you are reading: the last one whose top has reached the top of the screen
+  let spyQueued = false;
+  function updateSpy() {
+    spyQueued = false;
+    if (policiesView.hidden || !desktop.matches) return;
+    let currentId = null;
+    sections.forEach((sec) => { if (sec.getBoundingClientRect().top <= 190) currentId = sec.id; });
+    if (!currentId && sections.length) currentId = sections[0].id;
+    Object.entries(sideSections).forEach(([id, btn]) => btn.setAttribute('aria-current', String(id === currentId)));
+  }
+  window.addEventListener('scroll', () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(updateSpy); } }, { passive: true });
+
   // Sub-tabs inside Policies & Information: "Policies" and "Parent Acknowledgement"
   const panel = document.getElementById('policies-panel');
   const policiesView = document.getElementById('handbook-body');
@@ -223,8 +253,9 @@
     ackView.hidden = id !== 'ack';
     subButtons.policies.setAttribute('aria-selected', String(id === 'policies'));
     subButtons.ack.setAttribute('aria-selected', String(id === 'ack'));
-    sideSub.policies.setAttribute('aria-current', String(id === 'policies'));
     sideSub.ack.setAttribute('aria-current', String(id === 'ack'));
+    if (id === 'ack') Object.values(sideSections).forEach((b) => b.setAttribute('aria-current', 'false'));
+    else if (typeof updateSpy === 'function') requestAnimationFrame(updateSpy);
   }
   showSub('policies');
   // Links inside the text (data-sub="ack") switch to the acknowledgement

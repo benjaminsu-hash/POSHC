@@ -275,3 +275,27 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 .side .side-sub[hidden] { display: none; }
 @media (min-width: 900px) { .subtabs { display: none; } }
 .acc-item { scroll-margin-top: 90px; }
+
+/* Left list v3: neutral selected state; green is only for Parent Acknowledgement */
+@media (min-width: 900px) {
+  .side button:hover { background: #f1f1f1; }
+  .side button[aria-current="true"] { font-weight: 700; background: #f1f1f1; box-shadow: inset 5px 0 0 var(--salmon); }
+  .side .side-sub { background: none; padding: 0; max-height: calc(100vh - 380px); min-height: 160px; overflow-y: auto; border-bottom: 0; }
+  .side .side-sub li { border-top: 0; }
+  .side .side-sub button { padding: 8px 14px 8px 28px; font-size: .92rem; font-weight: 400; background: none; box-shadow: none; }
+  .side .side-sub button:hover { background: #f1f1f1; }
+  .side .side-sub button[aria-current="true"] { font-weight: 700; background: #f1f1f1; box-shadow: inset 4px 0 0 var(--salmon); }
+  .side .side-drop { padding-bottom: 12px; }
+  .side .side-ack {
+    width: calc(100% - 16px); margin: 8px 8px 0; padding: 14px 16px; text-align: center;
+    background: var(--green); color: var(--ink); font-weight: 700; border-radius: 14px; box-shadow: none;
+    border: 2px solid var(--ink);
+  }
+  .side .side-ack:hover { background: var(--green-dark); }
+  .side .side-ack[aria-current="true"] { background: var(--green); box-shadow: inset 0 0 0 3px var(--ink); }
+  .toc { display: none; }  /* the left list replaces the "Jump to" buttons on desktop */
+}
+
+/* Phones: Parent Acknowledgement button is green to draw attention */
+.subtabs button:last-child { background: var(--green); }
+.subtabs button:last-child[aria-selected="true"] { background: var(--ink); color: #fff; }
