@@ -2,6 +2,12 @@
 // Loads the handbook and Spike text, shows only what applies to this service,
 // and builds the handbook "Jump to" list.
 (async function () {
+  // On phones every row starts closed, so parents see the whole list first.
+  // (On larger screens the Family Handbook row is open by default.)
+  if (window.matchMedia('(max-width: 560px)').matches) {
+    document.querySelectorAll('.acc-item[open]').forEach((d) => d.removeAttribute('open'));
+  }
+
   const service = document.body.dataset.service;          // "cedar" or "vacation"
   const key = service === 'cedar' ? 'cedar' : 'vac';       // matches data-s="cedar" / data-s="vac"
 
