@@ -191,6 +191,11 @@
     });
     ['pointerup', 'pointercancel'].forEach((t) => canvas.addEventListener(t, () => { drawing = false; }));
     document.getElementById('sig-clear').addEventListener('click', clearPad);
+    // The saved PDF takes its file name from the page title, so while printing the title becomes
+    // "POSHC Parent Acknowledgement - <family name> - <date>"
+    let printTitle = '', pageTitle = document.title;
+    window.addEventListener('beforeprint', () => { if (printTitle) { pageTitle = document.title; document.title = printTitle; } });
+    window.addEventListener('afterprint', () => { if (printTitle) document.title = pageTitle; });
     document.getElementById('ack-print').addEventListener('click', () => window.print());
     clearPad();
 
@@ -226,6 +231,9 @@
         const sigImg = document.getElementById('rc-sig-img');
         sigImg.src = fd.get('signature-image');
         sigImg.hidden = false;
+        const safeName = String(fd.get('family-name')).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+        const isoDate = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Adelaide' }); // 2026-12-02
+        printTitle = 'POSHC Parent Acknowledgement - ' + safeName + ' - ' + isoDate;
         ackForm.hidden = true;
         document.getElementById('ack-done').hidden = false;
         markAckDone();
