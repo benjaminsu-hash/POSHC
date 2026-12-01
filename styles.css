@@ -462,3 +462,8 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 @media (min-width: 900px) {
   .welcome-art .portal-buttons { align-items: flex-start; }
 }
+
+/* Phones: smaller welcome paragraph */
+@media (max-width: 899px) {
+  .welcome-art .lead { font-size: .9rem; line-height: 1.5; max-width: 32ch; margin-left: auto; margin-right: auto; }
+}
