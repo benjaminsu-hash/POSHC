@@ -437,3 +437,9 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 .steps a { color: inherit; font-weight: 700; }
 #enrol-body .section-intro { margin-top: 20px; }
 #enrol-body .note { margin-top: 18px; }
+
+/* Footer: black with green accents */
+.site-footer { background: var(--ink); color: #fff; border-top: 4px solid var(--green); }
+.site-footer a { color: var(--green); font-weight: 700; }
+.site-footer a:hover { color: #fff; }
+.site-footer p + p { opacity: .7; }
