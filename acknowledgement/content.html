@@ -5,7 +5,7 @@
 
 <div id="ack-done" class="ack-done" hidden role="status">
   <h3>Thank you!</h3>
-  <p>We’ve received your acknowledgement. You don’t need to do anything else. If any of your details change, please let us know.</p>
+  <p>We’ve received your acknowledgement and emailed you a copy. You don’t need to do anything else. If any of your details change, please let us know.</p>
 </div>
 
 <form id="ack-form" class="enquiry-form ack-form" method="POST">
@@ -31,6 +31,9 @@
 
   <div class="field"><label for="ack-children">Children name/s</label>
     <input id="ack-children" name="children-names" type="text" required maxlength="500"></div>
+
+  <div class="field"><label for="ack-email">Your email (we’ll send you a copy)</label>
+    <input id="ack-email" name="email" type="email" required maxlength="320" autocomplete="email" inputmode="email"></div>
 
   <div class="field">
     <label id="sig-label">Parent signature (draw in the box)</label>

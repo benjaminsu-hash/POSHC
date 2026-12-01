@@ -37,6 +37,8 @@ One-time Netlify setup (dashboard only, after this is merged and deployed):
 3. **Identity → Users → Invite users** (client's email). The emailed link opens a "Choose a password" page on `/admin/` (the site root forwards invite and reset links there; the browser code is `admin/identity.js`, a bundle of `@netlify/identity`). After they set a password, edit the user in Identity and add the role `admin` (it is never granted automatically). Until then they see "hasn't been given admin access yet". "Forgot your password?" on the login page sends a reset link that uses the same page.
 4. **Forms → Notifications → Add notification → Email** to `poshc@futures.family`, so each acknowledgement (and enquiry) is also emailed. Do this for the `acknowledgement` form at least.
 
+5. **Emailed copy of the Parent Acknowledgement** (optional but the form asks for the parent's email and says a copy is sent): create a free account at resend.com, verify the sending domain (futures.family) by adding the DNS records Resend shows, then in Netlify → Project configuration → Environment variables add `RESEND_API_KEY` (the key) and `RESEND_FROM` (for example `POSHC <noreply@futures.family>`), and redeploy. Until both are set the acknowledgement is still saved, but no email is sent. The parent's email is used only to send the copy; Netlify Forms keeps its own copy of each submission in the dashboard.
+
 Only enquiries received after this is deployed appear in `/admin/`; earlier ones stay in the Netlify Forms tab.
 
 The database is provisioned and migrations applied automatically on the first deploy to `main` (needs a Credit-based Netlify plan). Never edit an applied migration; add a new one instead.
