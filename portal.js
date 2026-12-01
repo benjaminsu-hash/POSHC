@@ -8,6 +8,8 @@
     document.querySelectorAll('.acc-item[open]').forEach((d) => d.removeAttribute('open'));
   }
 
+  const service = document.body.dataset.service;          // "cedar" or "vacation"
+
   // Desktop layout: a list of sections on the left and the chosen section on the right.
   // Phones keep the expandable rows.
   const desktop = window.matchMedia('(min-width: 900px)');
@@ -50,7 +52,6 @@
   });
   layout();
 
-  const service = document.body.dataset.service;          // "cedar" or "vacation"
   const key = service === 'cedar' ? 'cedar' : 'vac';       // matches data-s="cedar" / data-s="vac"
 
   async function load(id, url) {
@@ -71,7 +72,38 @@
   await Promise.all([
     load('handbook-body', '/handbook/content.html'),
     load('spike-body', '/spike/content.html'),
+    load('ack-body', '/acknowledgement/content.html'),
   ]);
+
+  // Parent Acknowledgement form: fill in service and date, then send it without leaving the page
+  const ackForm = document.getElementById('ack-form');
+  if (ackForm) {
+    document.getElementById('ack-service').value = service;
+    document.getElementById('ack-date').textContent = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+    ackForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('ack-submit');
+      const err = document.getElementById('ack-error');
+      err.hidden = true;
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      try {
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(new FormData(ackForm)).toString(),
+        });
+        if (!res.ok) throw new Error(res.status);
+        ackForm.hidden = true;
+        document.getElementById('ack-done').hidden = false;
+        document.getElementById('ack-done').scrollIntoView({ block: 'nearest' });
+      } catch {
+        err.hidden = false;
+        btn.disabled = false;
+        btn.textContent = 'Submit acknowledgement';
+      }
+    });
+  }
 
   // "Jump to" list for Policies & Information
   const sections = document.querySelectorAll('#handbook-body > section[data-title]');

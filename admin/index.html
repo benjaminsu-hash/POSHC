@@ -32,6 +32,9 @@
     .manage select, .manage textarea { font: inherit; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
     .manage textarea { width: 100%; }
     .saved { font-size: .85rem; font-weight: 700; }
+    .admin-tabs { display: flex; gap: 8px; margin: 24px 0 0; flex-wrap: wrap; }
+    .admin-tabs button { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
+    .admin-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
     .login-box { max-width: 420px; }
     .error { background: var(--salmon); padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; }
     [hidden] { display: none !important; }
@@ -67,6 +70,10 @@
 
         <!-- Enquiries -->
         <div id="list-view" hidden>
+          <div class="admin-tabs" role="tablist" aria-label="Records">
+            <button type="button" role="tab" id="tab-enq" aria-selected="true">Enquiries</button>
+            <button type="button" role="tab" id="tab-ack" aria-selected="false">Acknowledgements</button>
+          </div>
           <div class="admin-bar">
             <input type="search" id="search" placeholder="Search name, email, child…" aria-label="Search enquiries">
             <select id="service-filter" aria-label="Filter by service">
@@ -87,6 +94,7 @@
             <span class="count" id="count"></span>
           </div>
           <div class="enquiry-list" id="enquiries"></div>
+          <div class="enquiry-list" id="acks" hidden></div>
         </div>
 
         <p id="status" class="section-intro">Loading…</p>
@@ -103,6 +111,8 @@
     const STATUSES = ['new', 'contacted', 'enrolled', 'closed'];
     const SERVICES = { cedar: 'Cedar College', vacation: 'Vacation Care', general: 'General' };
     let all = [];
+    let acks = [];
+    let tab = 'enq';
 
     const asText = (v) => Array.isArray(v) ? v.join(', ') : (v ?? '');
     const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -116,12 +126,17 @@
 
     async function load() {
       $('status').textContent = 'Loading…'; show('status');
-      let res;
-      try { res = await fetch('/api/admin/enquiries', { credentials: 'same-origin' }); }
-      catch { $('status').textContent = 'Could not reach the server. Try again.'; return; }
-      if (res.status === 401 || res.status === 403) { show('login'); return; }
-      if (!res.ok) { $('status').textContent = 'Something went wrong loading enquiries.'; return; }
+      let res, res2;
+      try {
+        [res, res2] = await Promise.all([
+          fetch('/api/admin/enquiries', { credentials: 'same-origin' }),
+          fetch('/api/admin/acknowledgements', { credentials: 'same-origin' }),
+        ]);
+      } catch { $('status').textContent = 'Could not reach the server. Try again.'; return; }
+      if ([res, res2].some(r => r.status === 401 || r.status === 403)) { show('login'); return; }
+      if (!res.ok || !res2.ok) { $('status').textContent = 'Something went wrong loading records.'; return; }
       all = (await res.json()).enquiries;
+      acks = (await res2.json()).acknowledgements;
       render(); show('list');
     }
 
@@ -133,7 +148,55 @@
       });
     }
 
+    function setTab(t) {
+      tab = t;
+      $('tab-enq').setAttribute('aria-selected', String(t === 'enq'));
+      $('tab-ack').setAttribute('aria-selected', String(t === 'ack'));
+      $('status-filter').hidden = t === 'ack';
+      $('enquiries').hidden = t === 'ack';
+      $('acks').hidden = t !== 'ack';
+      $('search').placeholder = t === 'ack' ? 'Search family, parent or child name…' : 'Search name, email, child…';
+      render();
+    }
+
+    function renderAcks() {
+      const q = $('search').value.trim().toLowerCase();
+      const sv = $('service-filter').value;
+      const rows = acks.filter(a => (!sv || a.service === sv) &&
+        (!q || [a.familyName, a.parentNames, a.childrenNames, a.signature].join(' ').toLowerCase().includes(q)));
+      $('count').textContent = `${rows.length} of ${acks.length}`;
+      const box = $('acks'); box.replaceChildren();
+      if (!rows.length) {
+        const p = document.createElement('p'); p.textContent = acks.length ? 'No matches.' : 'No acknowledgements yet.';
+        box.append(p); return;
+      }
+      for (const a of rows) {
+        const el = document.createElement('article'); el.className = 'enquiry';
+        const h = document.createElement('h3'); h.textContent = a.familyName;
+        const when = document.createElement('div'); when.className = 'when';
+        when.textContent = (SERVICES[a.service] || 'General') + (a.receivedAt ? ' \u00b7 ' + new Date(a.receivedAt).toLocaleString() : '');
+        const dl = document.createElement('dl');
+        for (const [label, val] of [['Parent/s', a.parentNames], ['Children', a.childrenNames], ['Signed', a.signature]]) {
+          const dt = document.createElement('dt'); dt.textContent = label;
+          const dd = document.createElement('dd'); dd.textContent = val; dl.append(dt, dd);
+        }
+        const manage = document.createElement('div'); manage.className = 'manage';
+        const row = document.createElement('div'); row.className = 'manage-row';
+        const del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn-outline btn-sm'; del.textContent = 'Delete';
+        del.style.cssText = 'color:var(--ink);border-color:var(--ink)';
+        const msg = document.createElement('span'); msg.className = 'saved';
+        row.append(del, msg); manage.append(row);
+        del.addEventListener('click', async () => {
+          if (!confirm(`Permanently delete the acknowledgement from ${a.familyName}? This cannot be undone.`)) return;
+          const res = await fetch('/api/admin/acknowledgements/' + encodeURIComponent(a.id), { method: 'DELETE', credentials: 'same-origin' });
+          if (res.ok) { acks = acks.filter(x => x.id !== a.id); render(); } else msg.textContent = 'Could not delete';
+        });
+        el.append(h, when, dl, manage); box.append(el);
+      }
+    }
+
     function render() {
+      if (tab === 'ack') return renderAcks();
       const q = $('search').value.trim().toLowerCase();
       const st = $('status-filter').value;
       const sv = $('service-filter').value;
@@ -196,16 +259,20 @@
     }
 
     function exportCsv() {
-      const cols = ['receivedAt', 'service', 'parentName', 'email', 'phone', 'childFirstName', 'yearLevel', 'care', 'startDate', 'message', 'status', 'notes'];
+      const isAck = tab === 'ack';
+      const cols = isAck
+        ? ['receivedAt', 'service', 'familyName', 'parentNames', 'childrenNames', 'signature']
+        : ['receivedAt', 'service', 'parentName', 'email', 'phone', 'childFirstName', 'yearLevel', 'care', 'startDate', 'message', 'status', 'notes'];
+      const all2 = isAck ? acks : all;
       const esc = (v) => {
         let s = String(asText(v));
         if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // avoid spreadsheet formula injection
         return '"' + s.replace(/"/g, '""') + '"';
       };
-      const csv = [cols.join(','), ...all.map(e => cols.map(c => esc(e[c])).join(','))].join('\n');
+      const csv = [cols.join(','), ...all2.map(e => cols.map(c => esc(e[c])).join(','))].join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = 'poshc-enquiries.csv'; a.click(); URL.revokeObjectURL(a.href);
+      a.download = isAck ? 'poshc-acknowledgements.csv' : 'poshc-enquiries.csv'; a.click(); URL.revokeObjectURL(a.href);
     }
 
     $('login-form').addEventListener('submit', async (ev) => {
@@ -222,9 +289,11 @@
     });
     $('logout').addEventListener('click', async () => {
       await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
-      all = []; show('login');
+      all = []; acks = []; show('login');
     });
     $('refresh').addEventListener('click', load);
+    $('tab-enq').addEventListener('click', () => setTab('enq'));
+    $('tab-ack').addEventListener('click', () => setTab('ack'));
     $('export').addEventListener('click', exportCsv);
     $('search').addEventListener('input', render);
     $('status-filter').addEventListener('change', render);

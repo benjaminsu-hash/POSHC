@@ -1,0 +1,47 @@
+<!-- Parent Acknowledgement form, loaded into the portals by /portal.js.
+     Submissions are saved to the database (see netlify/functions/save-submission.mts).
+     Keep the field names in sync with /__forms.html. -->
+<p class="section-intro">Please read the Policies &amp; Information, then complete this acknowledgement. You can fill it in on your phone.</p>
+
+<div id="ack-done" class="ack-done" hidden role="status">
+  <h3>Thank you!</h3>
+  <p>We’ve received your acknowledgement. You don’t need to do anything else. If any of your details change, please let us know.</p>
+</div>
+
+<form id="ack-form" class="enquiry-form ack-form" method="POST">
+  <input type="hidden" name="form-name" value="acknowledgement">
+  <input type="hidden" name="record-type" value="acknowledgement">
+  <input type="hidden" name="service" id="ack-service" value="">
+  <p class="hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+
+  <div class="ack-statements">
+    <p>By completing this form:</p>
+    <ul>
+      <li>I/We agree to notify POSHC of any changes that may affect the education and care of our child (changes to court order, authorised nominees, Medical Management Plans, medication etc.).</li>
+      <li>I/We have read the Policies &amp; Information carefully and understand the commitment POSHC is undertaking and our responsibilities to the Service.</li>
+      <li>I/We have completed the enrolment form at the Service and agree to comply with the requirements set out in the Policies &amp; Information and in the Service’s policies.</li>
+    </ul>
+  </div>
+
+  <div class="field"><label for="ack-family">Family name</label>
+    <input id="ack-family" name="family-name" type="text" required maxlength="200" autocomplete="family-name"></div>
+
+  <div class="field"><label for="ack-parents">Parent name/s</label>
+    <input id="ack-parents" name="parent-names" type="text" required maxlength="300" autocomplete="name"></div>
+
+  <div class="field"><label for="ack-children">Children name/s</label>
+    <input id="ack-children" name="children-names" type="text" required maxlength="500"></div>
+
+  <div class="field"><label for="ack-signature">Parent signature (type your full name)</label>
+    <input id="ack-signature" name="signature" type="text" required maxlength="200" autocomplete="off"></div>
+
+  <div class="field">
+    <label class="check"><input type="checkbox" name="agree" value="yes" required> I/We agree to the statements above, and understand that typing my name is my signature.</label>
+  </div>
+
+  <p class="ack-date">Date: <strong id="ack-date"></strong></p>
+
+  <div class="error" id="ack-error" role="alert" hidden>Sorry, something went wrong sending your acknowledgement. Please try again, or call us on <a href="tel:0420244150">0420 244 150</a>.</div>
+
+  <button class="btn btn-primary btn-lg" type="submit" id="ack-submit">Submit acknowledgement</button>
+</form>

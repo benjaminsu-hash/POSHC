@@ -193,3 +193,16 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
   .side button[aria-current="true"] { font-weight: 700; background: var(--green); box-shadow: inset 5px 0 0 var(--salmon); }
   .side button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 }
+
+/* Parent Acknowledgement */
+.ack-statements { background: var(--green); border-radius: 20px; padding: 18px 22px; margin: 20px 0 28px; }
+.ack-statements p { margin: 0 0 6px; font-weight: 700; }
+.ack-statements ul { margin: 0; }
+.ack-form { max-width: 640px; }
+.ack-form .check { align-items: flex-start; }
+.ack-form .check input { margin-top: 3px; flex: none; }
+.ack-date { margin: 4px 0 20px; }
+.ack-done { background: var(--green); border-radius: 20px; padding: 22px 26px; margin-top: 20px; }
+.ack-done h3 { margin: 0 0 6px; }
+.ack-done p { margin: 0; }
+.error { background: var(--salmon); padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; }

@@ -6,11 +6,12 @@ Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python
 
 ## Site structure
 - `/` Welcome page with two stacked buttons: **Cedar College** and **Vacation Care**
-- `/cedar/` and `/vacation-care/` portals with four sections: **Policies & Information**, **Spike**, **Enrolment**, **Current Program**. On desktop it is a list on the left with the chosen section on the right (Policies & Information shown first). On phones it is expandable rows, all closed.
+- `/cedar/` and `/vacation-care/` portals with four sections: **Policies & Information**, **Parent Acknowledgement**, **Spike**, **Current Program**. On desktop it is a list on the left with the chosen section on the right (Policies & Information shown first). On phones it is expandable rows, all closed.
 - `handbook/content.html` is the Policies & Information text (formerly the Family Handbook; the folder name is unchanged). Parts marked `data-s="cedar"` or `data-s="vac"` show for that service only. Edit it once and both portals update.
+- `acknowledgement/content.html` is the Parent Acknowledgement form. Submissions are saved to the `acknowledgements` table by `netlify/functions/save-submission.mts`. `__forms.html` is a hidden copy of the form so Netlify detects it at deploy time; keep its field names identical.
 - `spike/content.html` is the Spike parent app guide (Open Spike link taken from the QR code in the Spike presentation)
 - `portal.js` loads those two files into the portals and builds the "Jump to" list
-- `/enquiry.html?service=cedar|vacation` enquiry form (Netlify Form, records which service it came from)
+- `/enquiry.html?service=cedar|vacation` enquiry form (Netlify Form). Not linked from the portals for now.
 - `/admin/` enquiries admin (login required)
 
 ## To do
@@ -26,7 +27,7 @@ One-time Netlify setup (dashboard only, after this is merged and deployed):
 1. **Forms → Enable form detection**, then redeploy.
 2. **Project configuration → Identity → Enable Identity**, set registration to **Invite only**.
 3. **Identity → Users → Invite users** (client's email). Accept the invite, then edit the user and add the role `admin`.
-4. Optional: **Forms → Notifications** to get an email for each enquiry.
+4. **Forms → Notifications → Add notification → Email** to `poshc@futures.family`, so each acknowledgement (and enquiry) is also emailed. Do this for the `acknowledgement` form at least.
 
 Only enquiries received after this is deployed appear in `/admin/`; earlier ones stay in the Netlify Forms tab.
 
