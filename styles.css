@@ -213,3 +213,17 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 .sig-wrap.sig-error { border-color: #b3261e; box-shadow: 0 0 0 3px rgba(179, 38, 30, .25); }
 .sig-actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .sig-hint { font-size: .9rem; color: var(--muted); }
+
+/* Page banner (scrolls away normally; the side list stays pinned on desktop) */
+.banner {
+  position: relative; display: flex; align-items: flex-end; min-height: 220px;
+  background: var(--green) var(--banner-image, none) center / cover no-repeat;
+}
+.banner-inner { position: relative; padding: 48px 0 36px; }
+.banner h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 0 0 8px; }
+.banner p { margin: 0; max-width: 60ch; font-size: 1.1rem; }
+.banner.has-photo { min-height: clamp(260px, 30vw, 420px); }
+.banner.has-photo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.7), rgba(0,0,0,.05) 75%); }
+.banner.has-photo .banner-inner { color: #fff; }
+.banner.has-photo h1 { text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+@media (min-width: 900px) { .portal { margin-top: 44px; } }

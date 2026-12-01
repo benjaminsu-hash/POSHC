@@ -15,6 +15,7 @@ Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python
 - `/admin/` enquiries admin (login required)
 
 ## To do
+- Add banner photos: save the image in `images/` (about 1800px wide, under 400 KB) then in `cedar/index.html` and `vacation-care/index.html` change `<section class="banner">` to `<section class="banner has-photo" style="--banner-image: url('/images/YOUR-PHOTO.jpg')">`
 - Add the current program for each service (the Current Program row in `cedar/index.html` and `vacation-care/index.html`)
 - Have the client proof-read the Policies & Information text (drafted from the Cedar and Vac Care family handbook PDFs)
 
