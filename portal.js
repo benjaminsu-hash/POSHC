@@ -18,6 +18,7 @@
   // Tabs are found by name (data-kind), not by position, so they can be reordered in the HTML
   const POL = items.findIndex((it) => it.dataset.kind === 'policies');
   const SPK = items.findIndex((it) => it.dataset.kind === 'spike');
+  const GDE = items.findIndex((it) => it.dataset.kind === 'guide');   // -1 on portals without a Welcome Guide
   let current = 0;                                           // the first tab is shown first
 
   const side = document.createElement('nav');
@@ -30,6 +31,10 @@
   const sideSections = {};   // section id -> its button in the left list
   let subOpen = true;        // is the Policies & Information dropdown open?
   let spikeOpen = true;      // is the Spike dropdown open?
+  let guideOpen = true;      // is the Welcome Guide dropdown open?
+  let guideDrop = null;
+  let guideList = null;
+  const guideSections = {};
   let spikeDrop = null;      // wrapper for the Spike section list
   let spikeList = null;      // the Spike section list (filled once the text has loaded)
   const spikeSections = {};  // Spike section id -> its button in the left list
@@ -43,7 +48,8 @@
     b.addEventListener('click', () => {
       if (i === POL && current === POL) { subOpen = !subOpen; layout(); }   // click again to close or open the dropdown
       else if (i === SPK && current === SPK) { spikeOpen = !spikeOpen; layout(); }
-      else { if (i === POL) subOpen = true; if (i === SPK) spikeOpen = true; select(i); }
+      else if (i === GDE && current === GDE) { guideOpen = !guideOpen; layout(); }
+      else { if (i === POL) subOpen = true; if (i === SPK) spikeOpen = true; if (i === GDE) guideOpen = true; select(i); }
     });
     li.append(b);
     if (i === POL) {
@@ -72,6 +78,16 @@
       spikeDrop.append(spikeList);
       li.append(spikeDrop);
     }
+    if (i === GDE) {
+      // Dropdown under Welcome Guide: its sections
+      b.classList.add('has-sub');
+      guideDrop = document.createElement('div');
+      guideDrop.className = 'side-drop';
+      guideList = document.createElement('ul');
+      guideList.className = 'side-sub';
+      guideDrop.append(guideList);
+      li.append(guideDrop);
+    }
     sideList.append(li);
     return b;
   });
@@ -91,6 +107,11 @@
     const spikeShown = desktop.matches && current === SPK && spikeOpen;
     spikeDrop.hidden = !spikeShown;
     sideButtons[SPK].setAttribute('aria-expanded', String(spikeShown));
+    if (guideDrop) {
+      const guideShown = desktop.matches && current === GDE && guideOpen;
+      guideDrop.hidden = !guideShown;
+      sideButtons[GDE].setAttribute('aria-expanded', String(guideShown));
+    }
     if (ready) requestAnimationFrame(updateSpy);
   }
   function select(i) { current = i; layout(); }
@@ -107,6 +128,7 @@
 
   async function load(id, url) {
     const el = document.getElementById(id);
+    if (!el) return;                       // this portal doesn't have that tab
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error(res.status);
@@ -123,6 +145,7 @@
   await Promise.all([
     load('handbook-body', '/handbook/content.html'),
     load('spike-body', '/spike/content.html'),
+    load('guide-body', '/guide/content.html'),
     load('ack-body', '/acknowledgement/content.html'),
   ]);
 
@@ -258,6 +281,22 @@
     spikeList.append(li);
   });
 
+  // Left list for the Welcome Guide: one entry per section
+  const guideSecs = document.querySelectorAll('#guide-body > section[data-title]');
+  if (guideList) {
+    guideSecs.forEach((sec) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = sec.dataset.title;
+      b.setAttribute('aria-current', 'false');
+      b.addEventListener('click', () => { guideOpen = true; select(GDE); forcedId = sec.id; sec.scrollIntoView({ block: 'start' }); });
+      guideSections[sec.id] = b;
+      li.append(b);
+      guideList.append(li);
+    });
+  }
+
   // Highlight the section you are reading: the last one whose top has reached the top of the screen
   let spyQueued = false;
   function updateSpy() {
@@ -274,6 +313,7 @@
     };
     if (current === POL && !policiesView.hidden) mark(sections, sideSections);
     else if (current === SPK) mark(spikeSecs, spikeSections);
+    else if (GDE !== -1 && current === GDE) mark(guideSecs, guideSections);
   }
   // Scrolling by hand (wheel, touch or keys) goes back to following where you are
   ['wheel', 'touchstart', 'keydown'].forEach((t) => window.addEventListener(t, () => { forcedId = null; }, { passive: true }));
