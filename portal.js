@@ -191,6 +191,7 @@
     });
     ['pointerup', 'pointercancel'].forEach((t) => canvas.addEventListener(t, () => { drawing = false; }));
     document.getElementById('sig-clear').addEventListener('click', clearPad);
+    document.getElementById('ack-print').addEventListener('click', () => window.print());
     clearPad();
 
     ackForm.addEventListener('submit', async (e) => {
@@ -213,6 +214,18 @@
           body: new URLSearchParams(new FormData(ackForm)).toString(),
         });
         if (!res.ok) throw new Error(res.status);
+        // On-screen copy for the parent to save or print (kept only on their screen, not stored by us)
+        const fd = new FormData(ackForm);
+        const set = (id, v) => { document.getElementById(id).textContent = v; };
+        set('rc-service', service === 'cedar' ? 'Cedar College' : 'Vacation Care');
+        set('rc-family', fd.get('family-name'));
+        set('rc-parents', fd.get('parent-names'));
+        set('rc-children', fd.get('children-names'));
+        set('rc-signature', fd.get('signature'));
+        set('rc-date', new Date().toLocaleString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Adelaide' }));
+        const sigImg = document.getElementById('rc-sig-img');
+        sigImg.src = fd.get('signature-image');
+        sigImg.hidden = false;
         ackForm.hidden = true;
         document.getElementById('ack-done').hidden = false;
         markAckDone();

@@ -4,8 +4,23 @@
 <p class="section-intro">Please read the Policies &amp; Information, then complete this acknowledgement. You can fill it in on your phone.</p>
 
 <div id="ack-done" class="ack-done" hidden role="status">
-  <h3>Thank you!</h3>
-  <p>We’ve received your acknowledgement and emailed you a copy. You don’t need to do anything else. If any of your details change, please let us know.</p>
+  <div id="ack-receipt">
+    <h3>Thank you! Your acknowledgement has been received.</h3>
+    <p>You don’t need to do anything else. Here is your copy. Please save it for your records. If any of your details change, please let us know.</p>
+    <dl class="ack-receipt-list">
+      <div><dt>Service</dt><dd id="rc-service"></dd></div>
+      <div><dt>Family name</dt><dd id="rc-family"></dd></div>
+      <div><dt>Parent name/s</dt><dd id="rc-parents"></dd></div>
+      <div><dt>Children name/s</dt><dd id="rc-children"></dd></div>
+      <div><dt>Signed (typed name)</dt><dd id="rc-signature"></dd></div>
+      <div><dt>Date</dt><dd id="rc-date"></dd></div>
+    </dl>
+    <p class="rc-sig-label">Signature</p>
+    <img id="rc-sig-img" class="rc-sig-img" alt="Your drawn signature" hidden>
+    <p class="rc-foot">POSHC, 57 Darley Rd, Paradise SA 5075 &middot; 0420 244 150 &middot; poshc@futures.family</p>
+  </div>
+  <button type="button" class="btn btn-primary" id="ack-print">Save or print your copy</button>
+  <p class="ack-print-hint">On a phone, choose “Save as PDF” or “Print” then “Save as PDF” to keep a copy.</p>
 </div>
 
 <form id="ack-form" class="enquiry-form ack-form" method="POST">
@@ -31,9 +46,6 @@
 
   <div class="field"><label for="ack-children">Children name/s</label>
     <input id="ack-children" name="children-names" type="text" required maxlength="500"></div>
-
-  <div class="field"><label for="ack-email">Your email (we’ll send you a copy)</label>
-    <input id="ack-email" name="email" type="email" required maxlength="320" autocomplete="email" inputmode="email"></div>
 
   <div class="field">
     <label id="sig-label">Parent signature (draw in the box)</label>
