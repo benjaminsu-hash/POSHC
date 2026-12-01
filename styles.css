@@ -232,3 +232,15 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
   .banner.has-photo { min-height: 220px; }
   .banner-inner { padding: 32px 0 24px; }
 }
+
+/* Welcome page with photo */
+.hero-photo {
+  position: relative; display: flex; align-items: center; min-height: clamp(480px, 62vh, 640px);
+  background: var(--green) var(--banner-image) var(--banner-position, center) / cover no-repeat;
+}
+.hero-photo::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
+.hero-photo .container { position: relative; width: min(900px, 100% - 32px); }
+.hero-photo h1, .hero-photo .lead { color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, .35); }
+.hero-photo .portal-btn { background: #fff; color: var(--ink); }
+.hero-photo .portal-btn:hover { background: var(--green); }
+.hero-photo .portal-btn:focus-visible { outline-color: #fff; }
