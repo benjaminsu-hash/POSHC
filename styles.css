@@ -425,3 +425,15 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 @media (min-width: 900px) {
   .side .side-sub { min-height: 0; max-height: max(160px, calc(100vh - 380px)); }
 }
+
+/* Enrolment Form steps */
+.steps { list-style: none; padding: 0; margin: 20px 0 28px; counter-reset: step; max-width: 60ch; }
+.steps li { counter-increment: step; position: relative; display: block; padding: 6px 0 0 52px; margin: 0 0 18px; min-height: 36px; line-height: 1.5; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0;
+  width: 36px; height: 36px; border-radius: 50%; background: var(--salmon); color: var(--ink);
+  display: grid; place-items: center; font-weight: 700;
+}
+.steps a { color: inherit; font-weight: 700; }
+#enrol-body .section-intro { margin-top: 20px; }
+#enrol-body .note { margin-top: 18px; }
