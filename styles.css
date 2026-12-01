@@ -420,3 +420,8 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 @media (min-width: 900px) {
   .welcome-art .portal-buttons { margin: 24px 0 0; max-width: 280px; }
 }
+
+/* Short dropdowns (Spike) shouldn't leave a gap; long ones (Policies) scroll */
+@media (min-width: 900px) {
+  .side .side-sub { min-height: 0; max-height: max(160px, calc(100vh - 380px)); }
+}

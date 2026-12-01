@@ -26,6 +26,12 @@
   let sideDrop = null;       // wrapper: section list + the green Parent Acknowledgement button
   const sideSections = {};   // section id -> its button in the left list
   let subOpen = true;        // is the Policies & Information dropdown open?
+  let spikeOpen = true;      // is the Spike dropdown open?
+  let spikeDrop = null;      // wrapper for the Spike section list
+  let spikeList = null;      // the Spike section list (filled once the text has loaded)
+  const spikeSections = {};  // Spike section id -> its button in the left list
+  let ready = false;         // set once the page has finished loading its content
+  let forcedId = null;       // the section you just clicked (highlighted even if the page can't scroll it to the top)
   const sideButtons = items.map((item, i) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -33,7 +39,8 @@
     b.textContent = item.querySelector('h2').textContent;
     b.addEventListener('click', () => {
       if (i === 0 && current === 0) { subOpen = !subOpen; layout(); }   // click again to close or open the dropdown
-      else { if (i === 0) subOpen = true; select(i); }
+      else if (i === 1 && current === 1) { spikeOpen = !spikeOpen; layout(); }
+      else { if (i === 0) subOpen = true; if (i === 1) spikeOpen = true; select(i); }
     });
     li.append(b);
     if (i === 0) {
@@ -52,6 +59,16 @@
       sideDrop.append(sideSubList, ackBtn);
       li.append(sideDrop);
     }
+    if (i === 1) {
+      // Dropdown under Spike: its sections
+      b.classList.add('has-sub');
+      spikeDrop = document.createElement('div');
+      spikeDrop.className = 'side-drop';
+      spikeList = document.createElement('ul');
+      spikeList.className = 'side-sub';
+      spikeDrop.append(spikeList);
+      li.append(spikeDrop);
+    }
     sideList.append(li);
     return b;
   });
@@ -68,6 +85,10 @@
     const open = desktop.matches && current === 0 && subOpen;
     sideDrop.hidden = !open;
     sideButtons[0].setAttribute('aria-expanded', String(open));
+    const spikeShown = desktop.matches && current === 1 && spikeOpen;
+    spikeDrop.hidden = !spikeShown;
+    sideButtons[1].setAttribute('aria-expanded', String(spikeShown));
+    if (ready) requestAnimationFrame(updateSpy);
   }
   function select(i) { current = i; layout(); }
 
@@ -213,22 +234,46 @@
       subOpen = true;
       select(0);
       showSub('policies');
+      forcedId = sec.id;
       sec.scrollIntoView({ block: 'start' });
     });
     sideSections[sec.id] = b;
     li.append(b);
     sideSubList.append(li);
   });
+  // Left list for Spike: one entry per Spike section
+  const spikeSecs = document.querySelectorAll('#spike-body > section[data-title]');
+  spikeSecs.forEach((sec) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = sec.dataset.title;
+    b.setAttribute('aria-current', 'false');
+    b.addEventListener('click', () => { spikeOpen = true; select(1); forcedId = sec.id; sec.scrollIntoView({ block: 'start' }); });
+    spikeSections[sec.id] = b;
+    li.append(b);
+    spikeList.append(li);
+  });
+
   // Highlight the section you are reading: the last one whose top has reached the top of the screen
   let spyQueued = false;
   function updateSpy() {
     spyQueued = false;
-    if (policiesView.hidden || !desktop.matches) return;
-    let currentId = null;
-    sections.forEach((sec) => { if (sec.getBoundingClientRect().top <= 190) currentId = sec.id; });
-    if (!currentId && sections.length) currentId = sections[0].id;
-    Object.entries(sideSections).forEach(([id, btn]) => btn.setAttribute('aria-current', String(id === currentId)));
+    if (!desktop.matches) return;
+    const mark = (secs, map) => {
+      let currentId = null;
+      secs.forEach((sec) => { if (sec.getBoundingClientRect().top <= 190) currentId = sec.id; });
+      if (!currentId && secs.length) currentId = secs[0].id;
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      if (atBottom) secs.forEach((sec) => { if (sec.getBoundingClientRect().top < window.innerHeight - 80) currentId = sec.id; });
+      if (forcedId && map[forcedId]) currentId = forcedId;
+      Object.entries(map).forEach(([id, btn]) => btn.setAttribute('aria-current', String(id === currentId)));
+    };
+    if (current === 0 && !policiesView.hidden) mark(sections, sideSections);
+    else if (current === 1) mark(spikeSecs, spikeSections);
   }
+  // Scrolling by hand (wheel, touch or keys) goes back to following where you are
+  ['wheel', 'touchstart', 'keydown'].forEach((t) => window.addEventListener(t, () => { forcedId = null; }, { passive: true }));
   window.addEventListener('scroll', () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(updateSpy); } }, { passive: true });
 
   // Sub-tabs inside Policies & Information: "Policies" and "Parent Acknowledgement"
@@ -350,4 +395,7 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => target.scrollIntoView());
     }
   }
+
+  ready = true;
+  requestAnimationFrame(updateSpy);
 })();
