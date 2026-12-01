@@ -217,7 +217,7 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 /* Page banner (scrolls away normally; the side list stays pinned on desktop) */
 .banner {
   position: relative; display: flex; align-items: flex-end; min-height: 220px;
-  background: var(--green) var(--banner-image, none) center / cover no-repeat;
+  background: var(--green) var(--banner-image, none) var(--banner-position, center) / cover no-repeat;
 }
 .banner-inner { position: relative; padding: 48px 0 36px; }
 .banner h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 0 0 8px; }
@@ -227,3 +227,8 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 .banner.has-photo .banner-inner { color: #fff; }
 .banner.has-photo h1 { text-shadow: 0 2px 12px rgba(0,0,0,.35); }
 @media (min-width: 900px) { .portal { margin-top: 44px; } }
+@media (max-width: 560px) {
+  .banner p { display: none; }
+  .banner.has-photo { min-height: 220px; }
+  .banner-inner { padding: 32px 0 24px; }
+}
