@@ -443,3 +443,15 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 .site-footer a { color: var(--green); font-weight: 700; }
 .site-footer a:hover { color: #fff; }
 .site-footer p + p { opacity: .7; }
+
+/* Parent Acknowledgement row: same as the other rows (no orange fill); the small "Required" tag stays */
+@media (min-width: 900px) {
+  .side .side-ack,
+  .side .side-ack.is-done { background: none; }
+  .side .side-ack:hover { background: #f7f7f7; }
+  .side .side-ack[aria-current="true"] { background: none; box-shadow: none; font-weight: 700; }
+  .side .side-ack[aria-current="true"]::before { background: var(--salmon-dark); }
+}
+/* Phones: the Parent Acknowledgement button is a normal button too */
+.subtabs button:last-child { background: #fff; }
+.subtabs button:last-child[aria-selected="true"] { background: var(--ink); color: #fff; }
