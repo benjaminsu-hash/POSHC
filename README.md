@@ -6,7 +6,7 @@ Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python
 
 ## Site structure
 - `/` Welcome page with two stacked buttons: **Cedar College** and **Vacation Care**
-- `/cedar/` and `/vacation-care/` portals. Each is an expandable list: **Family Handbook** (open by default), **Spike**, **Enrolment**, **Current Program**
+- `/cedar/` and `/vacation-care/` portals with four sections: **Family Handbook**, **Spike**, **Enrolment**, **Current Program**. On desktop it is a list on the left with the chosen section on the right (handbook shown first). On phones it is expandable rows, all closed.
 - `handbook/content.html` is the handbook text. Parts marked `data-s="cedar"` or `data-s="vac"` show for that service only. Edit it once and both portals update.
 - `spike/content.html` is the Spike parent app guide (Open Spike link taken from the QR code in the Spike presentation)
 - `portal.js` loads those two files into the portals and builds the handbook "Jump to" list

@@ -168,3 +168,28 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 .acc-body .toc { margin-top: 20px; }
 .acc-body .section-intro { margin-top: 20px; }
 @media (max-width: 560px) { .acc-body { padding: 4px 18px 24px; } .acc-item summary { padding: 18px; } }
+
+/* Portal on desktop: list of sections on the left, selected section on the right */
+.side { display: none; }
+@media (min-width: 900px) {
+  .portal { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 64px; margin-top: 36px; align-items: start; }
+  .portal .acc { display: block; margin-top: 0; max-width: none; }
+  .acc-item { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+  .acc-item[hidden] { display: none; }
+  .acc-item summary { background: none; padding: 0 0 8px; cursor: default; pointer-events: none; }
+  .acc-item summary::after { display: none; }
+  .acc-item summary h2 { font-size: clamp(2rem, 3.2vw, 2.8rem); }
+  .acc-body { padding: 0; }
+  .acc-body > section:first-child { margin-top: 28px; }
+
+  .side { display: block; position: sticky; top: 96px; }
+  .side ul { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid rgba(0,0,0,.25); }
+  .side li { border-top: 1px solid rgba(0,0,0,.25); }
+  .side button {
+    display: block; width: 100%; text-align: left; font: inherit; font-weight: 500; color: var(--ink);
+    background: none; border: 0; padding: 16px 14px; cursor: pointer;
+  }
+  .side button:hover { background: var(--green); }
+  .side button[aria-current="true"] { font-weight: 700; background: var(--green); box-shadow: inset 5px 0 0 var(--salmon); }
+  .side button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+}

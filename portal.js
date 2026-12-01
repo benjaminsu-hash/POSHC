@@ -8,6 +8,48 @@
     document.querySelectorAll('.acc-item[open]').forEach((d) => d.removeAttribute('open'));
   }
 
+  // Desktop layout: a list of sections on the left and the chosen section on the right.
+  // Phones keep the expandable rows.
+  const desktop = window.matchMedia('(min-width: 900px)');
+  const items = [...document.querySelectorAll('.acc-item')];
+  const portal = document.querySelector('.portal');
+  let current = 0;
+
+  const side = document.createElement('nav');
+  side.className = 'side';
+  side.setAttribute('aria-label', 'Sections');
+  const sideList = document.createElement('ul');
+  const sideButtons = items.map((item, i) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = item.querySelector('h2').textContent;
+    b.addEventListener('click', () => select(i));
+    li.append(b);
+    sideList.append(li);
+    return b;
+  });
+  side.append(sideList);
+  portal.prepend(side);
+
+  function layout() {
+    if (desktop.matches) {
+      items.forEach((it, i) => { it.hidden = i !== current; it.open = i === current; });
+    } else {
+      items.forEach((it) => { it.hidden = false; });
+    }
+    sideButtons.forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
+  }
+  function select(i) { current = i; layout(); }
+
+  // On desktop the section heading is a title, not a toggle
+  items.forEach((it) => it.querySelector('summary').addEventListener('click', (e) => { if (desktop.matches) e.preventDefault(); }));
+  desktop.addEventListener('change', () => {
+    if (!desktop.matches) items.forEach((it) => { it.open = false; });
+    layout();
+  });
+  layout();
+
   const service = document.body.dataset.service;          // "cedar" or "vacation"
   const key = service === 'cedar' ? 'cedar' : 'vac';       // matches data-s="cedar" / data-s="vac"
 
@@ -56,7 +98,7 @@
     const target = document.getElementById(location.hash.slice(1));
     if (target) {
       const item = target.closest('details');
-      if (item) item.open = true;
+      if (item) { item.open = true; select(items.indexOf(item)); }
       target.scrollIntoView();
       // Scroll again once the web font has loaded, because the page height shifts
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => target.scrollIntoView());
