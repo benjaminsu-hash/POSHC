@@ -21,7 +21,7 @@ Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python
 - Logo: `images/logo.png` (light green) is used in the black header and as the browser tab icon.
 
 ## To do
-- Banner photo: `images/banner.jpg` is used on both portals. To change it, replace the file (about 1800px wide, under 400 KB), or use a different file per portal by editing the `--banner-image` in `cedar/index.html` and `vacation-care/index.html`. `--banner-position` sets which part of the photo shows.
+- Banner photo: `images/banner.jpg` (already cropped to remove the dark door frames on both sides) is used on both portals and the welcome page. To change it, replace the file (about 1800px wide, under 400 KB), or use a different file per portal by editing the `--banner-image` in `cedar/index.html` and `vacation-care/index.html`. `--banner-position` sets which part of the photo shows.
 - Add the current program for each service (the Current Program row in `cedar/index.html` and `vacation-care/index.html`)
 - Have the client proof-read the Policies & Information text (drafted from the Cedar and Vac Care family handbook PDFs)
 
