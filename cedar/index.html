@@ -31,22 +31,8 @@
       <div class="container">
         <div class="portal">
         <div class="acc">
-          <details class="acc-item" open>
-            <summary><h2>Policies &amp; Information</h2></summary>
-            <div class="acc-body handbook" id="policies-panel">
-              <!-- Sub-tabs (Policies / Parent Acknowledgement) are added by /portal.js -->
-              <div id="handbook-body"><p>Loading…</p></div>
-              <div id="ack-body" hidden><p>Loading…</p></div>
-            </div>
-          </details>
-
-          <details class="acc-item">
-            <summary><h2>Spike</h2></summary>
-            <div class="acc-body handbook" id="spike-body"><p>Loading…</p></div>
-          </details>
-
-          <details class="acc-item">
-            <summary><h2>Enrolment Form</h2></summary>
+          <details class="acc-item" data-kind="enrolment" open>
+            <summary><h2>Enrolment</h2></summary>
             <div class="acc-body" id="enrol-body">
               <p class="section-intro">Enrolling your child is done on paper. It only takes four simple steps.</p>
               <ol class="steps">
@@ -59,6 +45,21 @@
               <p class="note">Cedar College enrolment form &middot; PDF, 20 pages. If you need help filling it out, call us on <a href="tel:0420244150">0420 244 150</a>.</p>
             </div>
           </details>
+
+          <details class="acc-item" data-kind="policies">
+            <summary><h2>Policies &amp; Information</h2></summary>
+            <div class="acc-body handbook" id="policies-panel">
+              <!-- Sub-tabs (Policies / Parent Acknowledgement) are added by /portal.js -->
+              <div id="handbook-body"><p>Loading…</p></div>
+              <div id="ack-body" hidden><p>Loading…</p></div>
+            </div>
+          </details>
+
+          <details class="acc-item" data-kind="spike">
+            <summary><h2>Spike</h2></summary>
+            <div class="acc-body handbook" id="spike-body"><p>Loading…</p></div>
+          </details>
+
 
 
           <details class="acc-item">

@@ -15,7 +15,10 @@
   const desktop = window.matchMedia('(min-width: 900px)');
   const items = [...document.querySelectorAll('.acc-item')];
   const portal = document.querySelector('.portal');
-  let current = 0;
+  // Tabs are found by name (data-kind), not by position, so they can be reordered in the HTML
+  const POL = items.findIndex((it) => it.dataset.kind === 'policies');
+  const SPK = items.findIndex((it) => it.dataset.kind === 'spike');
+  let current = 0;                                           // the first tab is shown first
 
   const side = document.createElement('nav');
   side.className = 'side';
@@ -38,12 +41,12 @@
     b.type = 'button';
     b.textContent = item.querySelector('h2').textContent;
     b.addEventListener('click', () => {
-      if (i === 0 && current === 0) { subOpen = !subOpen; layout(); }   // click again to close or open the dropdown
-      else if (i === 1 && current === 1) { spikeOpen = !spikeOpen; layout(); }
-      else { if (i === 0) subOpen = true; if (i === 1) spikeOpen = true; select(i); }
+      if (i === POL && current === POL) { subOpen = !subOpen; layout(); }   // click again to close or open the dropdown
+      else if (i === SPK && current === SPK) { spikeOpen = !spikeOpen; layout(); }
+      else { if (i === POL) subOpen = true; if (i === SPK) spikeOpen = true; select(i); }
     });
     li.append(b);
-    if (i === 0) {
+    if (i === POL) {
       // Dropdown under Policies & Information: every section, then a green Parent Acknowledgement button
       b.classList.add('has-sub');
       sideDrop = document.createElement('div');
@@ -54,12 +57,12 @@
       ackBtn.type = 'button';
       ackBtn.className = 'side-ack';
       ackBtn.textContent = 'Parent Acknowledgement';
-      ackBtn.addEventListener('click', () => { subOpen = true; select(0); showSub('ack'); items[0].scrollIntoView({ block: 'start' }); });
+      ackBtn.addEventListener('click', () => { subOpen = true; select(POL); showSub('ack'); items[POL].scrollIntoView({ block: 'start' }); });
       sideSub.ack = ackBtn;
       sideDrop.append(sideSubList, ackBtn);
       li.append(sideDrop);
     }
-    if (i === 1) {
+    if (i === SPK) {
       // Dropdown under Spike: its sections
       b.classList.add('has-sub');
       spikeDrop = document.createElement('div');
@@ -82,12 +85,12 @@
       items.forEach((it) => { it.hidden = false; });
     }
     sideButtons.forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
-    const open = desktop.matches && current === 0 && subOpen;
+    const open = desktop.matches && current === POL && subOpen;
     sideDrop.hidden = !open;
-    sideButtons[0].setAttribute('aria-expanded', String(open));
-    const spikeShown = desktop.matches && current === 1 && spikeOpen;
+    sideButtons[POL].setAttribute('aria-expanded', String(open));
+    const spikeShown = desktop.matches && current === SPK && spikeOpen;
     spikeDrop.hidden = !spikeShown;
-    sideButtons[1].setAttribute('aria-expanded', String(spikeShown));
+    sideButtons[SPK].setAttribute('aria-expanded', String(spikeShown));
     if (ready) requestAnimationFrame(updateSpy);
   }
   function select(i) { current = i; layout(); }
@@ -232,7 +235,7 @@
     b.setAttribute('aria-current', 'false');
     b.addEventListener('click', () => {
       subOpen = true;
-      select(0);
+      select(POL);
       showSub('policies');
       forcedId = sec.id;
       sec.scrollIntoView({ block: 'start' });
@@ -249,7 +252,7 @@
     b.type = 'button';
     b.textContent = sec.dataset.title;
     b.setAttribute('aria-current', 'false');
-    b.addEventListener('click', () => { spikeOpen = true; select(1); forcedId = sec.id; sec.scrollIntoView({ block: 'start' }); });
+    b.addEventListener('click', () => { spikeOpen = true; select(SPK); forcedId = sec.id; sec.scrollIntoView({ block: 'start' }); });
     spikeSections[sec.id] = b;
     li.append(b);
     spikeList.append(li);
@@ -269,8 +272,8 @@
       if (forcedId && map[forcedId]) currentId = forcedId;
       Object.entries(map).forEach(([id, btn]) => btn.setAttribute('aria-current', String(id === currentId)));
     };
-    if (current === 0 && !policiesView.hidden) mark(sections, sideSections);
-    else if (current === 1) mark(spikeSecs, spikeSections);
+    if (current === POL && !policiesView.hidden) mark(sections, sideSections);
+    else if (current === SPK) mark(spikeSecs, spikeSections);
   }
   // Scrolling by hand (wheel, touch or keys) goes back to following where you are
   ['wheel', 'touchstart', 'keydown'].forEach((t) => window.addEventListener(t, () => { forcedId = null; }, { passive: true }));
@@ -376,15 +379,15 @@
     if (!link) return;
     e.preventDefault();
     showSub(link.dataset.sub);
-    select(0);
-    items[0].scrollIntoView({ block: "start" });
+    select(POL);
+    items[POL].scrollIntoView({ block: "start" });
   });
 
   // Open and scroll to a section if the link has one (e.g. /cedar/#fees)
   if (location.hash === '#parent-acknowledgement') {
     showSub('ack');
-    select(0);
-    items[0].scrollIntoView();
+    select(POL);
+    items[POL].scrollIntoView();
   } else if (location.hash) {
     const target = document.getElementById(location.hash.slice(1));
     if (target) {
