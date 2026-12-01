@@ -394,6 +394,7 @@
     ctaBtn.hidden = done;
     [sideSub.ack, subButtons.ack].forEach((b) => b.classList.toggle('is-done', done));
     tags.forEach((t) => { t.textContent = done ? 'Done \u2713' : 'Required'; });
+    updateSubBar();
   }
   // Called after the form is sent: remembers on this device that it has been done
   function markAckDone() {
@@ -401,7 +402,11 @@
     renderAckState();
   }
 
+  // Phones: while the orange "Action needed" banner is showing, the sub-tab bar is not needed
+  let currentSub = 'policies';
+  function updateSubBar() { panel.classList.toggle('no-subtabs', currentSub === 'policies' && !ackDone()); }
   function showSub(id) {
+    currentSub = id;
     banner.hidden = id !== 'policies';
     policiesView.hidden = id !== 'policies';
     ackView.hidden = id !== 'ack';
@@ -410,6 +415,7 @@
     sideSub.ack.setAttribute('aria-current', String(id === 'ack'));
     if (id === 'ack') Object.values(sideSections).forEach((b) => b.setAttribute('aria-current', 'false'));
     else if (typeof updateSpy === 'function') requestAnimationFrame(updateSpy);
+    updateSubBar();
   }
   showSub('policies');
   renderAckState();

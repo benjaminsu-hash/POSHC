@@ -505,3 +505,9 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
   .acc-body { padding: 4px 14px 28px; }
   .acc-body .btn { max-width: 100%; white-space: normal; text-align: center; }
 }
+
+/* Phones: smaller text overall, and no sub-tab bar while the orange "Action needed" banner is the way in */
+@media (max-width: 899px) {
+  html { font-size: 14px; }
+  .no-subtabs .subtabs { display: none; }
+}
