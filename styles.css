@@ -380,3 +380,15 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
   .side > ul > li > button[aria-current="true"]:hover { background: var(--salmon-dark); }
   .side > ul > li > button[aria-current="true"]::before { display: none; }
 }
+
+/* Welcome page artwork */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.welcome-art { background: #fff; padding: 40px 0 64px; text-align: center; }
+.welcome-art .container { max-width: 760px; }
+.welcome-title { margin: 0; font-weight: 400; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.welcome-to { color: #ef6f4a; text-transform: uppercase; font-weight: 400; letter-spacing: -0.01em; font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1; }
+.jumble { position: relative; display: block; width: min(480px, 82vw, 44vh); min-width: 240px; touch-action: pan-y; }
+.jumble .piece { position: absolute; display: block; will-change: transform; user-select: none; -webkit-user-select: none; }
+.jumble .piece img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.welcome-arrows { display: block; width: 110px; height: auto; margin: 28px auto 8px; }
+.welcome-art .lead { margin: 18px auto 0; color: var(--muted); }

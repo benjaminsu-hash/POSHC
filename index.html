@@ -19,9 +19,23 @@
   </header>
 
   <main>
-    <section class="hero hero-center hero-photo" style="--banner-image: url('/images/banner.jpg'); --banner-position: center 70%;">
+    <section class="welcome-art">
       <div class="container">
-        <h1>Welcome to POSHC</h1>
+        <h1 class="welcome-title">
+          <span class="welcome-to">Welcome to</span>
+          <span class="sr-only">POSHC</span>
+          <span class="jumble" id="jumble" aria-hidden="true" style="aspect-ratio: 1016 / 1186">
+            <span class="piece" style="left:17.421%;top:0.0%;width:35.236%;height:45.7%"><img src="/images/welcome/p.png" alt="" draggable="false"></span>
+            <span class="piece" style="left:51.575%;top:13.575%;width:35.138%;height:30.27%"><img src="/images/welcome/o.png" alt="" draggable="false"></span>
+            <span class="piece" style="left:0.0%;top:34.317%;width:27.264%;height:39.376%"><img src="/images/welcome/s.png" alt="" draggable="false"></span>
+            <span class="piece" style="left:60.531%;top:39.207%;width:39.469%;height:46.965%"><img src="/images/welcome/h.png" alt="" draggable="false"></span>
+            <span class="piece" style="left:30.61%;top:41.4%;width:35.335%;height:30.354%"><img src="/images/welcome/c.png" alt="" draggable="false"></span>
+            <span class="piece" style="left:18.307%;top:71.754%;width:30.709%;height:26.307%"><img src="/images/welcome/circle.png" alt="" draggable="false"></span>
+            <span class="piece" style="left:49.114%;top:73.693%;width:13.878%;height:17.622%"><img src="/images/welcome/bar.png" alt="" draggable="false"></span>
+            <span class="piece" style="left:55.512%;top:90.725%;width:10.827%;height:9.275%"><img src="/images/welcome/dot.png" alt="" draggable="false"></span>
+          </span>
+        </h1>
+        <img class="welcome-arrows" src="/images/welcome/arrows.png" alt="" width="400" height="98">
         <p class="lead">Paradise Out Of School Hours Care. Choose your service to find everything you need.</p>
         <div class="portal-buttons">
           <a class="portal-btn" href="/cedar/">Cedar College</a>
@@ -38,5 +52,6 @@
     </div>
   </footer>
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="/welcome-art.js"></script>
 </body>
 </html>
