@@ -5,16 +5,16 @@ One-page landing site for the POSHC out of school hours care program.
 Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python3 -m http.server` and visit http://localhost:8000.
 
 ## Site structure
-- `/` Welcome page with two portal buttons: **Cedar College** and **Vacation Care**
-- `/cedar/` and `/vacation-care/` portals, each with four tiles: Family Handbook, Spike (parent app), Enrolment, Current Program
-- `/handbook/?service=cedar|vac` one handbook page that shows the Cedar or Vacation Care version (elements marked `data-s="cedar"` / `data-s="vac"` are service-specific)
+- `/` Welcome page with two stacked buttons: **Cedar College** and **Vacation Care**
+- `/cedar/` and `/vacation-care/` portals. Each is an expandable list: **Family Handbook** (open by default), **Spike**, **Enrolment**, **Current Program**
+- `handbook/content.html` is the handbook text. Parts marked `data-s="cedar"` or `data-s="vac"` show for that service only. Edit it once and both portals update.
+- `spike/content.html` is the Spike parent app guide (Open Spike link taken from the QR code in the Spike presentation)
+- `portal.js` loads those two files into the portals and builds the handbook "Jump to" list
 - `/enquiry.html?service=cedar|vacation` enquiry form (Netlify Form, records which service it came from)
-- `/spike/?service=cedar|vacation` Spike parent app guide with an Open Spike button (link taken from the QR code in the Spike presentation)
-- `/program/?service=cedar|vacation` current program (placeholder)
 - `/admin/` enquiries admin (login required)
 
 ## To do
-- Add the current program for each service (`program/index.html`)
+- Add the current program for each service (the Current Program row in `cedar/index.html` and `vacation-care/index.html`)
 - Have the client proof-read the handbook text (drafted from the Cedar and Vac Care handbook PDFs)
 
 ## Enquiries admin (`/admin/`)

@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
-<body>
+<body data-service="vacation">
   <header class="site-header">
     <div class="container header-inner">
       <a class="logo" href="/"><img src="/images/logo.png" alt="POSHC" width="901" height="342"></a>
@@ -23,11 +23,33 @@
       <div class="container">
         <h1 class="dash-title">Vacation Care</h1>
         <p class="section-intro">Full-day care during the school holidays, Monday to Friday, 6:30am to 6:00pm at 57 Darley Rd, Paradise.</p>
-        <div class="tiles">
-          <a class="tile" href="/handbook/?service=vac"><h2>Family Handbook</h2><p>Policies, fees, bookings, health and safety, and what to expect.</p></a>
-          <a class="tile tile-alt" href="/spike/?service=vacation"><h2>Spike</h2><p>Our parent app for real time updates about your child.</p></a>
-          <a class="tile" href="/enquiry.html?service=vacation"><h2>Enrolment</h2><p>Start your enrolment by sending us an enquiry.</p></a>
-          <a class="tile tile-alt" href="/program/?service=vacation"><h2>Current Program</h2><p>See what’s on these holidays.</p></a>
+
+        <div class="acc">
+          <details class="acc-item" open>
+            <summary><h2>Family Handbook</h2></summary>
+            <div class="acc-body handbook" id="handbook-body"><p>Loading…</p></div>
+          </details>
+
+          <details class="acc-item">
+            <summary><h2>Spike</h2></summary>
+            <div class="acc-body handbook" id="spike-body"><p>Loading…</p></div>
+          </details>
+
+          <details class="acc-item">
+            <summary><h2>Enrolment</h2></summary>
+            <div class="acc-body">
+              <p>Ready to enrol? Send us an enquiry and we’ll be in touch to talk through the next steps.</p>
+              <p><a class="btn btn-primary btn-lg" href="/enquiry.html?service=vacation">Start an enquiry</a></p>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary><h2>Current Program</h2></summary>
+            <div class="acc-body">
+              <!-- TODO: add the current Vacation Care program (PDF, image or link) -->
+              <p><strong>Coming soon.</strong> The current program will appear here once it’s uploaded.</p>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -40,5 +62,6 @@
     </div>
   </footer>
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script src="/portal.js"></script>
 </body>
 </html>
