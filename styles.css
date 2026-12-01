@@ -455,3 +455,10 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 /* Phones: the Parent Acknowledgement button is a normal button too */
 .subtabs button:last-child { background: #fff; }
 .subtabs button:last-child[aria-selected="true"] { background: var(--ink); color: #fff; }
+
+/* Welcome page: shorter buttons */
+.welcome-art .portal-buttons { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: none; margin: 24px 0 0; }
+.welcome-art .portal-btn { width: 190px; padding: 12px 20px; text-align: center; font-size: 1rem; }
+@media (min-width: 900px) {
+  .welcome-art .portal-buttons { align-items: flex-start; }
+}
