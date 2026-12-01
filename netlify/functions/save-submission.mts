@@ -20,9 +20,12 @@ export default {
       const children = clip(d["children-names"], 500)
       const signature = clip(d.signature, 200)
       if (!family || !parents || !children || !signature || d.agree !== "yes") return // incomplete: ignore
+      // Drawn signature: only accept a reasonably small PNG data URL
+      const img = String(d["signature-image"] ?? "")
+      const signatureImage = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(img) && img.length <= 200_000 ? img : null
       await db.sql`
-        INSERT INTO acknowledgements (service, family_name, parent_names, children_names, signature)
-        VALUES (${service}, ${family}, ${parents}, ${children}, ${signature})`
+        INSERT INTO acknowledgements (service, family_name, parent_names, children_names, signature, signature_image)
+        VALUES (${service}, ${family}, ${parents}, ${children}, ${signature}, ${signatureImage})`
       return
     }
 

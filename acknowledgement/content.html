@@ -32,11 +32,23 @@
   <div class="field"><label for="ack-children">Children name/s</label>
     <input id="ack-children" name="children-names" type="text" required maxlength="500"></div>
 
-  <div class="field"><label for="ack-signature">Parent signature (type your full name)</label>
+  <div class="field">
+    <label id="sig-label">Parent signature (draw in the box)</label>
+    <div class="sig-wrap">
+      <canvas id="sig-canvas" width="600" height="200" role="img" aria-labelledby="sig-label"></canvas>
+    </div>
+    <div class="sig-actions">
+      <button type="button" class="btn btn-outline btn-sm" id="sig-clear">Clear signature</button>
+      <span class="sig-hint">Use your finger or a mouse.</span>
+    </div>
+    <input type="hidden" name="signature-image" id="sig-image">
+  </div>
+
+  <div class="field"><label for="ack-signature">Type your full name</label>
     <input id="ack-signature" name="signature" type="text" required maxlength="200" autocomplete="off"></div>
 
   <div class="field">
-    <label class="check"><input type="checkbox" name="agree" value="yes" required> I/We agree to the statements above, and understand that typing my name is my signature.</label>
+    <label class="check"><input type="checkbox" name="agree" value="yes" required> I/We agree to the statements above.</label>
   </div>
 
   <p class="ack-date">Date: <strong id="ack-date"></strong></p>

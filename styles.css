@@ -206,3 +206,10 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 .ack-done h3 { margin: 0 0 6px; }
 .ack-done p { margin: 0; }
 .error { background: var(--salmon); padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; }
+
+/* Signature pad */
+.sig-wrap { background: #fff; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; }
+.sig-wrap canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; touch-action: none; cursor: crosshair; }
+.sig-wrap.sig-error { border-color: #b3261e; box-shadow: 0 0 0 3px rgba(179, 38, 30, .25); }
+.sig-actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.sig-hint { font-size: .9rem; color: var(--muted); }

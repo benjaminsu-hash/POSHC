@@ -15,7 +15,8 @@ export default async (req: Request) => {
            family_name    AS "familyName",
            parent_names   AS "parentNames",
            children_names AS "childrenNames",
-           signature
+           signature,
+           signature_image AS "signatureImage"
     FROM acknowledgements
     ORDER BY received_at DESC
     LIMIT 2000`

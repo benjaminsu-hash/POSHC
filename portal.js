@@ -80,8 +80,57 @@
   if (ackForm) {
     document.getElementById('ack-service').value = service;
     document.getElementById('ack-date').textContent = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    // Signature pad: draw with finger or mouse
+    const canvas = document.getElementById('sig-canvas');
+    const ctx = canvas.getContext('2d');
+    const sigWrap = canvas.parentElement;
+    let drawing = false, hasInk = false;
+    function clearPad() {
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#000';
+      hasInk = false;
+      document.getElementById('sig-image').value = '';
+    }
+    function pos(ev) {
+      const r = canvas.getBoundingClientRect();
+      return { x: (ev.clientX - r.left) * (canvas.width / r.width), y: (ev.clientY - r.top) * (canvas.height / r.height) };
+    }
+    canvas.addEventListener('pointerdown', (ev) => {
+      drawing = true;
+      canvas.setPointerCapture(ev.pointerId);
+      const p = pos(ev);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + 0.01, p.y + 0.01); // so a single tap leaves a dot
+      ctx.stroke();
+      hasInk = true;
+      sigWrap.classList.remove('sig-error');
+      ev.preventDefault();
+    });
+    canvas.addEventListener('pointermove', (ev) => {
+      if (!drawing) return;
+      const p = pos(ev);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      ev.preventDefault();
+    });
+    ['pointerup', 'pointercancel'].forEach((t) => canvas.addEventListener(t, () => { drawing = false; }));
+    document.getElementById('sig-clear').addEventListener('click', clearPad);
+    clearPad();
+
     ackForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!hasInk) {
+        sigWrap.classList.add('sig-error');
+        sigWrap.scrollIntoView({ block: 'center' });
+        return;
+      }
+      document.getElementById('sig-image').value = canvas.toDataURL('image/png');
       const btn = document.getElementById('ack-submit');
       const err = document.getElementById('ack-error');
       err.hidden = true;

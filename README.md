@@ -8,7 +8,7 @@ Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python
 - `/` Welcome page with two stacked buttons: **Cedar College** and **Vacation Care**
 - `/cedar/` and `/vacation-care/` portals with four sections: **Policies & Information**, **Parent Acknowledgement**, **Spike**, **Current Program**. On desktop it is a list on the left with the chosen section on the right (Policies & Information shown first). On phones it is expandable rows, all closed.
 - `handbook/content.html` is the Policies & Information text (formerly the Family Handbook; the folder name is unchanged). Parts marked `data-s="cedar"` or `data-s="vac"` show for that service only. Edit it once and both portals update.
-- `acknowledgement/content.html` is the Parent Acknowledgement form. Submissions are saved to the `acknowledgements` table by `netlify/functions/save-submission.mts`. `__forms.html` is a hidden copy of the form so Netlify detects it at deploy time; keep its field names identical.
+- `acknowledgement/content.html` is the Parent Acknowledgement form. Submissions are saved to the `acknowledgements` table by `netlify/functions/save-submission.mts`. Parents draw a signature (saved as a small PNG in `signature_image`) and also type their name. `__forms.html` is a hidden copy of the form so Netlify detects it at deploy time; keep its field names identical.
 - `spike/content.html` is the Spike parent app guide (Open Spike link taken from the QR code in the Spike presentation)
 - `portal.js` loads those two files into the portals and builds the "Jump to" list
 - `/enquiry.html?service=cedar|vacation` enquiry form (Netlify Form). Not linked from the portals for now.
