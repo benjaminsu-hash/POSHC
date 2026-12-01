@@ -1,7 +1,8 @@
 // Emails a copy of a Parent Acknowledgement to the parent who filled it out.
-// Uses Resend (https://resend.com). Needs two environment variables in Netlify:
-//   RESEND_API_KEY   the API key from Resend
-//   RESEND_FROM      a verified sending address, e.g. "POSHC <noreply@futures.family>"
+// Sent through the poshc@futures.family Google mailbox using a small Google Apps Script. Needs two
+// environment variables in Netlify:
+//   MAILER_URL     the Apps Script web app URL (ends in /exec)
+//   MAILER_SECRET  a long random password shared with the script
 // If either is missing the email is skipped quietly; the acknowledgement is still saved.
 
 const esc = (s: string) =>
@@ -52,20 +53,25 @@ ${a.signatureImage ? "<p>Your drawn signature is attached to this email.</p>" : 
   return { subject: "Your copy of the POSHC Parent Acknowledgement", html, attachments }
 }
 
-// Returns true if the email was handed to Resend. Never throws.
+// Returns true if the email was handed to the mailer. Never throws.
+// The mailer is a small Google Apps Script web app that runs as the poshc@futures.family mailbox
+// (see google-apps-script/ack-mailer.gs), so the email comes from that address.
 export async function sendAckCopy(a: AckCopy, env: Record<string, string | undefined>, fetchFn: typeof fetch = fetch): Promise<boolean> {
-  const key = env.RESEND_API_KEY
-  const from = env.RESEND_FROM
-  if (!key || !from || !isEmail(a.to)) return false
+  const url = env.MAILER_URL
+  const secret = env.MAILER_SECRET
+  if (!url || !secret || !isEmail(a.to)) return false
   try {
     const { subject, html, attachments } = buildAckEmail(a)
-    const res = await fetchFn("https://api.resend.com/emails", {
+    const res = await fetchFn(url, {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [a.to], reply_to: "poshc@futures.family", subject, html, attachments }),
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, // text/plain avoids a CORS preflight; the script reads it as JSON
+      body: JSON.stringify({ secret, to: a.to, subject, html, signaturePng: attachments[0]?.content ?? null }),
+      redirect: "follow",
     })
-    if (!res.ok) console.error("Acknowledgement copy not sent:", res.status)
-    return res.ok
+    const body: any = await res.json().catch(() => null)
+    const ok = res.ok && body?.ok === true
+    if (!ok) console.error("Acknowledgement copy not sent:", res.status, body?.error ?? "")
+    return ok
   } catch (err) {
     console.error("Acknowledgement copy not sent:", err)
     return false
