@@ -393,7 +393,7 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 
 /* Welcome page on desktop: interactive logo on the left, portal buttons on the right */
 @media (min-width: 900px) {
-  .welcome-art { padding: 48px 0 72px; min-height: calc(100vh - 220px); display: flex; align-items: center; }
+  .welcome-art { padding: 56px 0 64px; display: flex; align-items: center; }
   .welcome-art .container.welcome-grid {
     max-width: 1100px; display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; text-align: left;
   }
@@ -401,3 +401,6 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
     .welcome-art .lead { margin: 0; font-size: 1.3rem; max-width: 30ch; }
   .welcome-art .portal-buttons { margin: 32px 0 0; max-width: 440px; }
 }
+
+/* Welcome page photo band, above the footer */
+.welcome-photo { display: block; width: 100%; height: clamp(220px, 30vw, 440px); object-fit: cover; object-position: center 72%; }
