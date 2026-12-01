@@ -172,7 +172,7 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 /* Portal on desktop: list of sections on the left, selected section on the right */
 .side { display: none; }
 @media (min-width: 900px) {
-  .portal { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 52px; margin-top: 36px; align-items: start; }
+  .portal { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 48px; margin-top: 36px; align-items: start; }
   .portal .acc { display: block; margin-top: 0; max-width: none; }
   .acc-item { border: 0; border-radius: 0; background: transparent; overflow: visible; }
   .acc-item[hidden] { display: none; }
@@ -345,3 +345,30 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 .subtabs button:last-child.is-done[aria-selected="true"] { background: var(--ink); color: #fff; }
 .side .side-ack .ack-label { white-space: nowrap; }
 .side .side-ack { padding-left: 24px; }
+
+/* Left list: subtle "you are here" marker (a dot and bolder text) instead of a grey highlight */
+@media (min-width: 900px) {
+  .side button { position: relative; }
+  .side > ul > li > button { padding-left: 30px; }
+  .side .side-sub button { padding-left: 42px; }
+  .side .side-ack { padding-left: 42px; }
+  .side button:hover { background: #f7f7f7; }
+  .side .side-sub button:hover { background: #f7f7f7; }
+  .side .side-ack:hover { background: var(--salmon-dark); }
+
+  .side button[aria-current="true"],
+  .side .side-sub button[aria-current="true"] { background: none; box-shadow: none; font-weight: 700; }
+  .side .side-ack[aria-current="true"] { background: var(--salmon); box-shadow: none; font-weight: 700; }
+  .side .side-ack.is-done[aria-current="true"] { background: none; }
+
+  .side button[aria-current="true"]::before {
+    content: ""; position: absolute; left: 14px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px;
+    border-radius: 50%; background: var(--salmon-dark);
+  }
+  .side .side-sub button[aria-current="true"]::before { left: 26px; width: 8px; height: 8px; margin-top: -4px; }
+  .side .side-ack[aria-current="true"]::before { background: var(--ink); }
+}
+@media (min-width: 900px) {
+  /* When the dropdown is open, the dot sits on the section inside it, not on the parent */
+  .side button.has-sub[aria-expanded="true"]::before { display: none; }
+}
