@@ -21,13 +21,36 @@
   side.className = 'side';
   side.setAttribute('aria-label', 'Sections');
   const sideList = document.createElement('ul');
+  const sideSub = {};        // the two sub-items under Policies & Information
+  let sideSubList = null;
+  let subOpen = true;        // is the Policies & Information dropdown open?
   const sideButtons = items.map((item, i) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = item.querySelector('h2').textContent;
-    b.addEventListener('click', () => select(i));
+    b.addEventListener('click', () => {
+      if (i === 0 && current === 0) { subOpen = !subOpen; layout(); }   // click again to close or open the dropdown
+      else { if (i === 0) subOpen = true; select(i); }
+    });
     li.append(b);
+    if (i === 0) {
+      // Dropdown under Policies & Information
+      b.classList.add('has-sub');
+      sideSubList = document.createElement('ul');
+      sideSubList.className = 'side-sub';
+      [['policies', 'Policies'], ['ack', 'Parent Acknowledgement']].forEach(([id, label]) => {
+        const li2 = document.createElement('li');
+        const sb = document.createElement('button');
+        sb.type = 'button';
+        sb.textContent = label;
+        sb.addEventListener('click', () => { subOpen = true; select(0); showSub(id); });
+        sideSub[id] = sb;
+        li2.append(sb);
+        sideSubList.append(li2);
+      });
+      li.append(sideSubList);
+    }
     sideList.append(li);
     return b;
   });
@@ -41,6 +64,9 @@
       items.forEach((it) => { it.hidden = false; });
     }
     sideButtons.forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
+    const open = desktop.matches && current === 0 && subOpen;
+    sideSubList.hidden = !open;
+    sideButtons[0].setAttribute('aria-expanded', String(open));
   }
   function select(i) { current = i; layout(); }
 
@@ -197,6 +223,8 @@
     ackView.hidden = id !== 'ack';
     subButtons.policies.setAttribute('aria-selected', String(id === 'policies'));
     subButtons.ack.setAttribute('aria-selected', String(id === 'ack'));
+    sideSub.policies.setAttribute('aria-current', String(id === 'policies'));
+    sideSub.ack.setAttribute('aria-current', String(id === 'ack'));
   }
   showSub('policies');
   // Links inside the text (data-sub="ack") switch to the acknowledgement
@@ -206,14 +234,14 @@
     e.preventDefault();
     showSub(link.dataset.sub);
     select(0);
-    panel.scrollIntoView({ block: 'start' });
+    items[0].scrollIntoView({ block: "start" });
   });
 
   // Open and scroll to a section if the link has one (e.g. /cedar/#fees)
   if (location.hash === '#parent-acknowledgement') {
     showSub('ack');
     select(0);
-    panel.scrollIntoView();
+    items[0].scrollIntoView();
   } else if (location.hash) {
     const target = document.getElementById(location.hash.slice(1));
     if (target) {
