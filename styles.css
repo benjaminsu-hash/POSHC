@@ -467,3 +467,18 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 @media (max-width: 899px) {
   .welcome-art .lead { font-size: .9rem; line-height: 1.5; max-width: 32ch; margin-left: auto; margin-right: auto; }
 }
+
+/* Portal pages: no header bar. The logo and the back button float over the photo banner. */
+.site-header--float { position: absolute; top: 0; left: 0; right: 0; background: transparent; z-index: 20; }
+.site-header--float .header-inner { padding: 16px 0; }
+.banner.has-photo::before {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .6), rgba(0, 0, 0, 0) 40%),
+              linear-gradient(to top, rgba(0, 0, 0, .7), rgba(0, 0, 0, .05) 75%);
+}
+@media (min-width: 900px) { .side { top: 24px; } }
+.banner.has-photo::before {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .75), rgba(0, 0, 0, 0) 48%),
+              linear-gradient(to top, rgba(0, 0, 0, .7), rgba(0, 0, 0, .05) 75%);
+}
+.site-header--float .btn-outline { background: rgba(0, 0, 0, .5); }
+.site-header--float .btn-outline:hover { background: var(--green); }
