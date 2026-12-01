@@ -172,7 +172,7 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 /* Portal on desktop: list of sections on the left, selected section on the right */
 .side { display: none; }
 @media (min-width: 900px) {
-  .portal { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 64px; margin-top: 36px; align-items: start; }
+  .portal { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 52px; margin-top: 36px; align-items: start; }
   .portal .acc { display: block; margin-top: 0; max-width: none; }
   .acc-item { border: 0; border-radius: 0; background: transparent; overflow: visible; }
   .acc-item[hidden] { display: none; }
@@ -314,3 +314,34 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 /* Phones: the Parent Acknowledgement button is orange too */
 .subtabs button:last-child { background: var(--salmon); }
 .subtabs button:last-child[aria-selected="true"] { background: var(--ink); color: #fff; }
+
+/* Parent Acknowledgement: banner, end-of-text button and Required tag */
+.ack-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap;
+  background: var(--salmon); border-radius: 20px; padding: 18px 22px; margin: 18px 0 8px;
+}
+.ack-banner[hidden] { display: none; }
+.ack-banner p { margin: 0; font-size: 1.05rem; }
+.ack-banner.is-done { background: var(--green); }
+.ack-banner .btn, .ack-cta .btn { background: var(--ink); color: #fff; border-color: var(--ink); cursor: pointer; font: inherit; font-weight: 700; }
+.ack-banner .btn:hover, .ack-cta .btn:hover { background: #333; border-color: #333; }
+.ack-cta { margin-top: 56px; padding: 26px 28px; border-radius: 24px; background: var(--salmon); }
+.ack-cta h3 { margin: 0 0 6px; font-size: 1.4rem; }
+.ack-cta p { margin: 0 0 16px; }
+.ack-cta.is-done { background: var(--green); }
+.ack-cta.is-done p { margin: 0; }
+.ack-cta .btn[hidden], .ack-banner .btn[hidden] { display: none; }
+.req-tag {
+  display: inline-block; margin-left: 10px; padding: 2px 9px; border-radius: 999px; vertical-align: middle;
+  background: var(--ink); color: #fff; font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap;
+}
+.side .side-ack { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.side .side-ack .req-tag { margin-left: 0; }
+.is-done .req-tag, .req-tag:empty { }
+.side .side-ack.is-done, .subtabs button.is-done { background: none; }
+.side .side-ack.is-done:hover { background: #f1f1f1; }
+.side .side-ack.is-done .req-tag, .subtabs button.is-done .req-tag { background: var(--green); color: var(--ink); }
+.subtabs button:last-child.is-done { background: #fff; }
+.subtabs button:last-child.is-done[aria-selected="true"] { background: var(--ink); color: #fff; }
+.side .side-ack .ack-label { white-space: nowrap; }
+.side .side-ack { padding-left: 24px; }

@@ -172,6 +172,7 @@
         if (!res.ok) throw new Error(res.status);
         ackForm.hidden = true;
         document.getElementById('ack-done').hidden = false;
+        markAckDone();
         document.getElementById('ack-done').scrollIntoView({ block: 'nearest' });
       } catch {
         err.hidden = false;
@@ -248,7 +249,72 @@
     subBar.append(b);
   });
   panel.prepend(subBar);
+
+  // "Action needed" banner above the policies text
+  const ackKey = 'poshc-ack-done-' + service;
+  const ackDone = () => { try { return localStorage.getItem(ackKey) === '1'; } catch { return false; } };
+  const banner = document.createElement('div');
+  banner.className = 'ack-banner';
+  banner.setAttribute('role', 'note');
+  const bannerText = document.createElement('p');
+  const bannerBtn = document.createElement('button');
+  bannerBtn.type = 'button';
+  bannerBtn.className = 'btn';
+  bannerBtn.dataset.sub = 'ack';
+  bannerBtn.textContent = 'Complete it now';
+  banner.append(bannerText, bannerBtn);
+  panel.insertBefore(banner, policiesView);
+
+  // Button at the end of the policies text
+  const cta = document.createElement('div');
+  cta.className = 'ack-cta';
+  const ctaTitle = document.createElement('h3');
+  const ctaText = document.createElement('p');
+  const ctaBtn = document.createElement('button');
+  ctaBtn.type = 'button';
+  ctaBtn.className = 'btn';
+  ctaBtn.dataset.sub = 'ack';
+  ctaBtn.textContent = 'Complete your Parent Acknowledgement';
+  cta.append(ctaTitle, ctaText, ctaBtn);
+  policiesView.append(cta);
+
+  // "Required" tag on the list row and the phone button
+  function addTag(button) {
+    const label = document.createElement('span');
+    label.className = 'ack-label';
+    label.textContent = button.textContent;
+    const tag = document.createElement('span');
+    tag.className = 'req-tag';
+    button.textContent = '';
+    button.append(label, tag);
+    return tag;
+  }
+  const tags = [addTag(sideSub.ack), addTag(subButtons.ack)];
+
+  function renderAckState() {
+    const done = ackDone();
+    banner.classList.toggle('is-done', done);
+    bannerText.innerHTML = done
+      ? '<strong>&#10003; Parent Acknowledgement completed.</strong> Thank you!'
+      : '<strong>Action needed:</strong> please complete your Parent Acknowledgement.';
+    bannerBtn.hidden = done;
+    cta.classList.toggle('is-done', done);
+    ctaTitle.textContent = done ? 'Thank you' : 'You\u2019ve finished reading';
+    ctaText.textContent = done
+      ? 'You have completed your Parent Acknowledgement.'
+      : 'Please complete your Parent Acknowledgement to confirm you have read and understood this information.';
+    ctaBtn.hidden = done;
+    [sideSub.ack, subButtons.ack].forEach((b) => b.classList.toggle('is-done', done));
+    tags.forEach((t) => { t.textContent = done ? 'Done \u2713' : 'Required'; });
+  }
+  // Called after the form is sent: remembers on this device that it has been done
+  function markAckDone() {
+    try { localStorage.setItem(ackKey, '1'); } catch { /* private mode: just skip */ }
+    renderAckState();
+  }
+
   function showSub(id) {
+    banner.hidden = id !== 'policies';
     policiesView.hidden = id !== 'policies';
     ackView.hidden = id !== 'ack';
     subButtons.policies.setAttribute('aria-selected', String(id === 'policies'));
@@ -258,6 +324,7 @@
     else if (typeof updateSpy === 'function') requestAnimationFrame(updateSpy);
   }
   showSub('policies');
+  renderAckState();
   // Links inside the text (data-sub="ack") switch to the acknowledgement
   document.addEventListener('click', (e) => {
     const link = e.target.closest('[data-sub]');
