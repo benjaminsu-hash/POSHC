@@ -2,11 +2,7 @@
 // Loads the Policies & Information and Spike text, shows only what applies to this service,
 // and builds the "Jump to" list.
 (async function () {
-  // On phones every row starts closed, so parents see the whole list first.
-  // (On larger screens the Policies & Information row is open by default.)
-  if (window.matchMedia('(max-width: 560px)').matches) {
-    document.querySelectorAll('.acc-item[open]').forEach((d) => d.removeAttribute('open'));
-  }
+  // The Enrolment row is open by default on every screen size (set with `open` in the HTML).
 
   const service = document.body.dataset.service;          // "cedar" or "vacation"
 
@@ -119,7 +115,7 @@
   // On desktop the section heading is a title, not a toggle
   items.forEach((it) => it.querySelector('summary').addEventListener('click', (e) => { if (desktop.matches) e.preventDefault(); }));
   desktop.addEventListener('change', () => {
-    if (!desktop.matches) items.forEach((it) => { it.open = false; });
+    if (!desktop.matches) items.forEach((it) => { it.open = it.dataset.kind === 'enrolment'; });
     layout();
   });
   layout();
