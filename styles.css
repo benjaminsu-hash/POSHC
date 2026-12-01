@@ -248,3 +248,13 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 /* Header is black, so its buttons use the light green */
 .site-header .btn-outline { color: var(--green); border-color: var(--green); }
 .site-header .btn-outline:hover { background: var(--green); color: var(--ink); }
+
+/* Sub-tabs inside Policies & Information */
+.subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 8px; }
+.subtabs button {
+  font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px;
+  border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer;
+}
+.subtabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+.subtabs button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.handbook a[data-sub] { text-decoration: underline; }

@@ -174,8 +174,47 @@
     document.getElementById('handbook-body').prepend(nav);
   }
 
+  // Sub-tabs inside Policies & Information: "Policies" and "Parent Acknowledgement"
+  const panel = document.getElementById('policies-panel');
+  const policiesView = document.getElementById('handbook-body');
+  const ackView = document.getElementById('ack-body');
+  const subBar = document.createElement('div');
+  subBar.className = 'subtabs';
+  subBar.setAttribute('role', 'tablist');
+  const subButtons = {};
+  [['policies', 'Policies'], ['ack', 'Parent Acknowledgement']].forEach(([id, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.textContent = label;
+    b.addEventListener('click', () => showSub(id));
+    subButtons[id] = b;
+    subBar.append(b);
+  });
+  panel.prepend(subBar);
+  function showSub(id) {
+    policiesView.hidden = id !== 'policies';
+    ackView.hidden = id !== 'ack';
+    subButtons.policies.setAttribute('aria-selected', String(id === 'policies'));
+    subButtons.ack.setAttribute('aria-selected', String(id === 'ack'));
+  }
+  showSub('policies');
+  // Links inside the text (data-sub="ack") switch to the acknowledgement
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-sub]');
+    if (!link) return;
+    e.preventDefault();
+    showSub(link.dataset.sub);
+    select(0);
+    panel.scrollIntoView({ block: 'start' });
+  });
+
   // Open and scroll to a section if the link has one (e.g. /cedar/#fees)
-  if (location.hash) {
+  if (location.hash === '#parent-acknowledgement') {
+    showSub('ack');
+    select(0);
+    panel.scrollIntoView();
+  } else if (location.hash) {
     const target = document.getElementById(location.hash.slice(1));
     if (target) {
       const item = target.closest('details');
