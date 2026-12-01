@@ -35,6 +35,18 @@
     .manage select, .manage textarea { font: inherit; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
     .manage textarea { width: 100%; }
     .saved { font-size: .85rem; font-weight: 700; }
+    /* Printable copy of one acknowledgement */
+    #print-area { display: none; }
+    @media print {
+      body > *:not(#print-area) { display: none !important; }
+      #print-area { display: block; padding: 24px; color: #000; background: #fff; font-size: 14px; }
+      #print-area h1 { font-size: 22px; margin: 0 0 6px; }
+      #print-area .pa-row { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid #bbb; }
+      #print-area .pa-row:first-of-type { border-top: 0; }
+      #print-area .pa-row b:first-child { flex: 0 0 38%; font-weight: 400; color: #444; }
+      #print-area ul { padding-left: 20px; }
+      #print-area img { max-width: 360px; border: 1px solid #999; }
+    }
     .admin-tabs { display: flex; gap: 8px; margin: 24px 0 0; flex-wrap: wrap; }
     .admin-tabs button { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
     .admin-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
@@ -125,6 +137,8 @@
     </section>
   </main>
 
+  <div id="print-area" aria-hidden="true"></div>
+
   <script>
     const $ = (id) => document.getElementById(id);
     const FIELDS = [
@@ -186,6 +200,42 @@
       render();
     }
 
+    // Download or print one acknowledgement. The saved PDF is named after the family and date.
+    const AGREED = [
+      'I/We agree to notify POSHC of any changes that may affect the education and care of our child (changes to court order, authorised nominees, Medical Management Plans, medication etc.).',
+      'I/We have read the Policies & Information carefully and understand the commitment POSHC is undertaking and our responsibilities to the Service.',
+      'I/We have completed the enrolment form at the Service and agree to comply with the requirements set out in the Policies & Information and in the Service\u2019s policies.',
+    ];
+    function printAck(a) {
+      const when = a.receivedAt ? new Date(a.receivedAt) : null;
+      const area = $('print-area'); area.replaceChildren();
+      const h = document.createElement('h1'); h.textContent = 'POSHC Parent Acknowledgement'; area.append(h);
+      const rows = [
+        ['Service', SERVICES[a.service] || 'General'],
+        ['Family name', a.familyName], ['Parent name/s', a.parentNames], ['Children name/s', a.childrenNames],
+        ['Signed (typed name)', a.signature],
+        ['Date received', when ? when.toLocaleString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Adelaide' }) : ''],
+      ];
+      for (const [k, v] of rows) {
+        const r = document.createElement('div'); r.className = 'pa-row';
+        const b1 = document.createElement('b'); b1.textContent = k; const b2 = document.createElement('b'); b2.textContent = v;
+        r.append(b1, b2); area.append(r);
+      }
+      const p1 = document.createElement('p'); p1.innerHTML = '<strong>What they agreed to.</strong> By completing the form they confirmed that:'; area.append(p1);
+      const ul = document.createElement('ul'); for (const t of AGREED) { const li = document.createElement('li'); li.textContent = t; ul.append(li); } area.append(ul);
+      if (typeof a.signatureImage === 'string' && a.signatureImage.startsWith('data:image/png;base64,')) {
+        const l = document.createElement('p'); l.textContent = 'Signature'; const img = document.createElement('img'); img.alt = 'Drawn signature'; img.src = a.signatureImage; area.append(l, img);
+      }
+      const foot = document.createElement('p'); foot.textContent = 'POSHC, 57 Darley Rd, Paradise SA 5075 \u00b7 0420 244 150 \u00b7 poshc@futures.family'; area.append(foot);
+      const safe = String(a.familyName || 'family').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+      const day = when ? when.toLocaleDateString('en-CA', { timeZone: 'Australia/Adelaide' }) : '';
+      const old = document.title;
+      document.title = 'POSHC Parent Acknowledgement - ' + safe + (day ? ' - ' + day : '');
+      const restore = () => { document.title = old; window.removeEventListener('afterprint', restore); };
+      window.addEventListener('afterprint', restore);
+      window.print();
+    }
+
     function renderAcks() {
       const q = $('search').value.trim().toLowerCase();
       const sv = $('service-filter').value;
@@ -213,10 +263,12 @@
         }
         const manage = document.createElement('div'); manage.className = 'manage';
         const row = document.createElement('div'); row.className = 'manage-row';
+        const printBtn = document.createElement('button'); printBtn.type = 'button'; printBtn.className = 'btn btn-dark btn-sm'; printBtn.textContent = 'Download / print';
+        printBtn.addEventListener('click', () => printAck(a));
         const del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn-outline btn-sm'; del.textContent = 'Delete';
         del.style.cssText = 'color:var(--ink);border-color:var(--ink)';
         const msg = document.createElement('span'); msg.className = 'saved';
-        row.append(del, msg); manage.append(row);
+        row.append(printBtn, del, msg); manage.append(row);
         del.addEventListener('click', async () => {
           if (!confirm(`Permanently delete the acknowledgement from ${a.familyName}? This cannot be undone.`)) return;
           const res = await fetch('/api/admin/acknowledgements/' + encodeURIComponent(a.id), { method: 'DELETE', credentials: 'same-origin' });
