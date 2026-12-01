@@ -135,7 +135,10 @@
     const SERVICES = { cedar: 'Cedar College', vacation: 'Vacation Care', general: 'General' };
     let all = [];
     let acks = [];
-    let tab = 'enq';
+    // Enquiries are switched off for now (nothing on the site links to the enquiry form).
+    // Set this to true to bring the Enquiries tab back.
+    const SHOW_ENQUIRIES = false;
+    let tab = SHOW_ENQUIRIES ? 'enq' : 'ack';
 
     const asText = (v) => Array.isArray(v) ? v.join(', ') : (v ?? '');
     const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -320,6 +323,12 @@
       all = []; acks = []; show('login');
     });
     $('refresh').addEventListener('click', load);
+    if (!SHOW_ENQUIRIES) {
+      document.querySelector('.admin-tabs').hidden = true;
+      document.querySelector('.dash-title').textContent = 'Acknowledgements';
+      document.title = 'Acknowledgements – POSHC';
+      setTab('ack');
+    }
     $('tab-enq').addEventListener('click', () => setTab('enq'));
     $('tab-ack').addEventListener('click', () => setTab('ack'));
     $('export').addEventListener('click', exportCsv);

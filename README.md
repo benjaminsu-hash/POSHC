@@ -27,6 +27,8 @@ Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python
 - Have the client proof-read the Policies & Information text (drafted from the Cedar and Vac Care family handbook PDFs)
 
 ## Enquiries admin (`/admin/`)
+The Enquiries tab is switched off for now (no page links to the enquiry form), so `/admin/` shows only Acknowledgements. To bring it back, set `SHOW_ENQUIRIES = true` near the top of the script in `admin/index.html`.
+
 Enquiry form submissions are saved to a Netlify Database (Postgres) table `enquiries` by `netlify/functions/save-enquiry.mts` (schema in `netlify/database/migrations/`). The admin page reads and manages them behind a Netlify Identity login (role `admin`): change status (new/contacted/enrolled/closed), add internal notes, delete, export CSV.
 
 Enquiries older than 12 months are deleted automatically on the 1st of each month (`purge-old-enquiries.mts`, change `RETENTION_MONTHS` to adjust).
