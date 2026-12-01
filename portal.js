@@ -282,7 +282,7 @@
   });
 
   // Left list for the Welcome Guide: one entry per section
-  const guideSecs = document.querySelectorAll('#guide-body > section[data-title]');
+  const guideSecs = [...document.querySelectorAll('#guide-body > section[data-title]')].filter((sec) => !sec.hidden);
   if (guideList) {
     guideSecs.forEach((sec) => {
       const li = document.createElement('li');
