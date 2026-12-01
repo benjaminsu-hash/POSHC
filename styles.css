@@ -540,3 +540,7 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
   #ack-receipt { position: absolute; left: 0; top: 0; width: 100%; padding: 24px; }
   .ack-receipt-list { border: 1px solid #999; }
 }
+.ack-done .rc-agreed { margin: 6px 0 4px; }
+.ack-done .rc-agreed p { margin: 0 0 6px; }
+.rc-agreed ul { margin: 0; padding-left: 20px; }
+.rc-agreed li { margin-bottom: 6px; }
