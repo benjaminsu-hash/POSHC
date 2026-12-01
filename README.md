@@ -4,10 +4,18 @@ One-page landing site for the POSHC out of school hours care program.
 
 Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python3 -m http.server` and visit http://localhost:8000.
 
+## Site structure
+- `/` Welcome page with two portal buttons: **Cedar College** and **Vacation Care**
+- `/cedar/` and `/vacation-care/` portals, each with four tiles: Family Handbook, Spike (parent app), Enrolment, Current Program
+- `/handbook/?service=cedar|vac` one handbook page that shows the Cedar or Vacation Care version (elements marked `data-s="cedar"` / `data-s="vac"` are service-specific)
+- `/enquiry.html?service=cedar|vacation` enquiry form (Netlify Form, records which service it came from)
+- `/program/?service=cedar|vacation` current program (placeholder)
+- `/admin/` enquiries admin (login required)
+
 ## To do
-- Enquire Now buttons link to `enquiry.html` (Netlify Form, registers on first deploy to main)
-- Parent Portal currently links to `dashboard.html`
-- Replace placeholder hours, fees and contact details
+- Add the **Spike** parent app link (`#spike-link` in `cedar/index.html` and `vacation-care/index.html`)
+- Add the current program for each service (`program/index.html`)
+- Have the client proof-read the handbook text (drafted from the Cedar and Vac Care handbook PDFs)
 
 ## Enquiries admin (`/admin/`)
 Enquiry form submissions are saved to a Netlify Database (Postgres) table `enquiries` by `netlify/functions/save-enquiry.mts` (schema in `netlify/database/migrations/`). The admin page reads and manages them behind a Netlify Identity login (role `admin`): change status (new/contacted/enrolled/closed), add internal notes, delete, export CSV.

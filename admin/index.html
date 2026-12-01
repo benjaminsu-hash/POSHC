@@ -69,6 +69,12 @@
         <div id="list-view" hidden>
           <div class="admin-bar">
             <input type="search" id="search" placeholder="Search name, email, child…" aria-label="Search enquiries">
+            <select id="service-filter" aria-label="Filter by service">
+              <option value="">All services</option>
+              <option value="cedar">Cedar College</option>
+              <option value="vacation">Vacation Care</option>
+              <option value="general">General</option>
+            </select>
             <select id="status-filter" aria-label="Filter by status">
               <option value="">All statuses</option>
               <option value="new">New</option>
@@ -95,6 +101,7 @@
       ['yearLevel', 'Year / age'], ['care', 'Care needed'], ['startDate', 'Start date'], ['message', 'Message'],
     ];
     const STATUSES = ['new', 'contacted', 'enrolled', 'closed'];
+    const SERVICES = { cedar: 'Cedar College', vacation: 'Vacation Care', general: 'General' };
     let all = [];
 
     const asText = (v) => Array.isArray(v) ? v.join(', ') : (v ?? '');
@@ -129,7 +136,8 @@
     function render() {
       const q = $('search').value.trim().toLowerCase();
       const st = $('status-filter').value;
-      const rows = all.filter(e => (!st || e.status === st) &&
+      const sv = $('service-filter').value;
+      const rows = all.filter(e => (!st || e.status === st) && (!sv || e.service === sv) &&
         (!q || [e.parentName, e.email, e.phone, e.childFirstName, e.message, e.notes].join(' ').toLowerCase().includes(q)));
       $('count').textContent = `${rows.length} of ${all.length}`;
       const box = $('enquiries'); box.replaceChildren();
@@ -144,7 +152,7 @@
       const el = document.createElement('article'); el.className = 'enquiry';
       const h = document.createElement('h3'); h.textContent = e.parentName || '(no name)';
       const when = document.createElement('div'); when.className = 'when';
-      when.textContent = e.receivedAt ? new Date(e.receivedAt).toLocaleString() : '';
+      when.textContent = (SERVICES[e.service] || 'General') + (e.receivedAt ? ' \u00b7 ' + new Date(e.receivedAt).toLocaleString() : '');
       const dl = document.createElement('dl');
       for (const [key, label] of FIELDS) {
         const val = asText(e[key]); if (!val) continue;
@@ -188,7 +196,7 @@
     }
 
     function exportCsv() {
-      const cols = ['receivedAt', 'parentName', 'email', 'phone', 'childFirstName', 'yearLevel', 'care', 'startDate', 'message', 'status', 'notes'];
+      const cols = ['receivedAt', 'service', 'parentName', 'email', 'phone', 'childFirstName', 'yearLevel', 'care', 'startDate', 'message', 'status', 'notes'];
       const esc = (v) => {
         let s = String(asText(v));
         if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // avoid spreadsheet formula injection
@@ -220,6 +228,7 @@
     $('export').addEventListener('click', exportCsv);
     $('search').addEventListener('input', render);
     $('status-filter').addEventListener('change', render);
+    $('service-filter').addEventListener('change', render);
 
     load();
   </script>

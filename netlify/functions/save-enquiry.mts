@@ -15,10 +15,13 @@ export default {
       .slice(0, 5)
     const startDate = /^\d{4}-\d{2}-\d{2}$/.test(String(d["start-date"] ?? "")) ? String(d["start-date"]) : null
 
+    const service = ["cedar", "vacation"].includes(String(d.service)) ? String(d.service) : "general"
+
     const db = getDatabase()
     await db.sql`
-      INSERT INTO enquiries (parent_name, email, phone, child_first_name, year_level, care, start_date, message)
+      INSERT INTO enquiries (service, parent_name, email, phone, child_first_name, year_level, care, start_date, message)
       VALUES (
+        ${service},
         ${clip(d["parent-name"], 200) ?? "(no name)"},
         ${clip(d.email, 320) ?? ""},
         ${clip(d.phone, 50)},

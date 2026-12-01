@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cedar College – POSHC</title>
+  <link rel="icon" type="image/png" href="/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="/"><img src="/images/logo.png" alt="POSHC" width="901" height="342"></a>
+      <div class="header-actions"><a class="btn btn-outline" href="/">&larr; All services</a></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <h1 class="dash-title">Cedar College</h1>
+        <p class="section-intro">Before School Care and After School Care for Cedar College families, plus Vacation Care.</p>
+        <div class="tiles">
+          <a class="tile" href="/handbook/?service=cedar"><h2>Family Handbook</h2><p>Policies, fees, health and safety, and what to expect.</p></a>
+          <!-- TODO: replace # with the real Spike parent app link -->
+          <a class="tile tile-alt" href="#" id="spike-link"><h2>Spike</h2><p>Our parent app for real time updates about your child.</p></a>
+          <a class="tile" href="/enquiry.html?service=cedar"><h2>Enrolment</h2><p>Start your enrolment by sending us an enquiry.</p></a>
+          <a class="tile tile-alt" href="/program/?service=cedar"><h2>Current Program</h2><p>See what’s on this term.</p></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><a href="tel:0420244150">0420 244 150</a> &middot; <a href="mailto:poshc@futures.family">poshc@futures.family</a></p>
+      <p>&copy; <span id="year">2026</span> POSHC</p>
+    </div>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

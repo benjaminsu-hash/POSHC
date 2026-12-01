@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Enquire – POSHC</title>
-  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="icon" type="image/png" href="/images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Roboto+Slab:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="logo" href="index.html"><img src="images/logo.png" alt="POSHC" width="901" height="342"></a>
+      <a class="logo" href="/"><img src="/images/logo.png" alt="POSHC" width="901" height="342"></a>
       <div class="header-actions">
-        <a class="btn btn-outline" href="index.html">&larr; Back to site</a>
+        <a class="btn btn-outline" href="/">&larr; Back to site</a>
       </div>
     </div>
   </header>
@@ -28,6 +28,7 @@
 
         <form name="enquiry" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="bot-field" class="enquiry-form">
           <input type="hidden" name="form-name" value="enquiry">
+          <input type="hidden" name="service" id="service" value="general">
           <p class="hp" aria-hidden="true"><label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
 
           <div class="field"><label for="parent-name">Your name</label>
@@ -67,6 +68,13 @@
   <footer class="site-footer">
     <div class="container"><p>&copy; <span id="year">2026</span> POSHC. All rights reserved.</p></div>
   </footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();
+    const sv = new URLSearchParams(location.search).get('service');
+    if (sv === 'cedar' || sv === 'vacation') {
+      document.getElementById('service').value = sv;
+      const portal = sv === 'cedar' ? '/cedar/' : '/vacation-care/';
+      const back = document.querySelector('.header-actions a'); back.href = portal; back.textContent = '\u2190 Back to ' + (sv === 'cedar' ? 'Cedar College' : 'Vacation Care');
+    }
+  </script>
 </body>
 </html>

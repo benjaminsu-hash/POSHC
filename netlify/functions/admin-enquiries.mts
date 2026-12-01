@@ -17,7 +17,7 @@ export default async (req: Request) => {
            year_level       AS "yearLevel",
            care,
            start_date::text AS "startDate",
-           message, status, notes
+           message, status, notes, service
     FROM enquiries
     ORDER BY received_at DESC
     LIMIT 1000`
