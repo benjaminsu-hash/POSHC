@@ -6,16 +6,16 @@ Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python
 
 ## Site structure
 - `/` Welcome page with two stacked buttons: **Cedar College** and **Vacation Care**
-- `/cedar/` and `/vacation-care/` portals with four sections: **Family Handbook**, **Spike**, **Enrolment**, **Current Program**. On desktop it is a list on the left with the chosen section on the right (handbook shown first). On phones it is expandable rows, all closed.
-- `handbook/content.html` is the handbook text. Parts marked `data-s="cedar"` or `data-s="vac"` show for that service only. Edit it once and both portals update.
+- `/cedar/` and `/vacation-care/` portals with four sections: **Policies & Information**, **Spike**, **Enrolment**, **Current Program**. On desktop it is a list on the left with the chosen section on the right (Policies & Information shown first). On phones it is expandable rows, all closed.
+- `handbook/content.html` is the Policies & Information text (formerly the Family Handbook; the folder name is unchanged). Parts marked `data-s="cedar"` or `data-s="vac"` show for that service only. Edit it once and both portals update.
 - `spike/content.html` is the Spike parent app guide (Open Spike link taken from the QR code in the Spike presentation)
-- `portal.js` loads those two files into the portals and builds the handbook "Jump to" list
+- `portal.js` loads those two files into the portals and builds the "Jump to" list
 - `/enquiry.html?service=cedar|vacation` enquiry form (Netlify Form, records which service it came from)
 - `/admin/` enquiries admin (login required)
 
 ## To do
 - Add the current program for each service (the Current Program row in `cedar/index.html` and `vacation-care/index.html`)
-- Have the client proof-read the handbook text (drafted from the Cedar and Vac Care handbook PDFs)
+- Have the client proof-read the Policies & Information text (drafted from the Cedar and Vac Care family handbook PDFs)
 
 ## Enquiries admin (`/admin/`)
 Enquiry form submissions are saved to a Netlify Database (Postgres) table `enquiries` by `netlify/functions/save-enquiry.mts` (schema in `netlify/database/migrations/`). The admin page reads and manages them behind a Netlify Identity login (role `admin`): change status (new/contacted/enrolled/closed), add internal notes, delete, export CSV.

@@ -1,9 +1,9 @@
 // Shared script for the Cedar College and Vacation Care portal pages.
-// Loads the handbook and Spike text, shows only what applies to this service,
-// and builds the handbook "Jump to" list.
+// Loads the Policies & Information and Spike text, shows only what applies to this service,
+// and builds the "Jump to" list.
 (async function () {
   // On phones every row starts closed, so parents see the whole list first.
-  // (On larger screens the Family Handbook row is open by default.)
+  // (On larger screens the Policies & Information row is open by default.)
   if (window.matchMedia('(max-width: 560px)').matches) {
     document.querySelectorAll('.acc-item[open]').forEach((d) => d.removeAttribute('open'));
   }
@@ -73,12 +73,12 @@
     load('spike-body', '/spike/content.html'),
   ]);
 
-  // "Jump to" list for the handbook
+  // "Jump to" list for Policies & Information
   const sections = document.querySelectorAll('#handbook-body > section[data-title]');
   if (sections.length) {
     const nav = document.createElement('nav');
     nav.className = 'toc';
-    nav.setAttribute('aria-label', 'Handbook contents');
+    nav.setAttribute('aria-label', 'Contents');
     nav.innerHTML = '<strong>Jump to</strong>';
     const ul = document.createElement('ul');
     sections.forEach((sec) => {
