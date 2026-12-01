@@ -14,7 +14,7 @@ Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python
 - `/enquiry.html?service=cedar|vacation` enquiry form (Netlify Form). Not linked from the portals for now.
 - `/admin/` enquiries admin (login required)
 
-- Logos: `images/logo.png` is the original (also the browser tab icon). `images/logo-header.png` is a deep green copy used in the orange header for contrast. Replace it if you get a official dark version.
+- Logo: `images/logo.png` (light green) is used in the black header and as the browser tab icon.
 
 ## To do
 - Banner photo: `images/banner.jpg` is used on both portals. To change it, replace the file (about 1800px wide, under 400 KB), or use a different file per portal by editing the `--banner-image` in `cedar/index.html` and `vacation-care/index.html`. `--banner-position` sets which part of the photo shows.
