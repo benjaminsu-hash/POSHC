@@ -9,11 +9,11 @@ Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python
 - `/cedar/` and `/vacation-care/` portals, each with four tiles: Family Handbook, Spike (parent app), Enrolment, Current Program
 - `/handbook/?service=cedar|vac` one handbook page that shows the Cedar or Vacation Care version (elements marked `data-s="cedar"` / `data-s="vac"` are service-specific)
 - `/enquiry.html?service=cedar|vacation` enquiry form (Netlify Form, records which service it came from)
+- `/spike/?service=cedar|vacation` Spike parent app guide with an Open Spike button (link taken from the QR code in the Spike presentation)
 - `/program/?service=cedar|vacation` current program (placeholder)
 - `/admin/` enquiries admin (login required)
 
 ## To do
-- Add the **Spike** parent app link (`#spike-link` in `cedar/index.html` and `vacation-care/index.html`)
 - Add the current program for each service (`program/index.html`)
 - Have the client proof-read the handbook text (drafted from the Cedar and Vac Care handbook PDFs)
 
