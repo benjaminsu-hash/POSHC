@@ -402,5 +402,21 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
   .welcome-art .portal-buttons { margin: 32px 0 0; max-width: 440px; }
 }
 
-/* Welcome page photo band, above the footer */
-.welcome-photo { display: block; width: 100%; height: clamp(220px, 30vw, 440px); object-fit: cover; object-position: center 72%; }
+
+/* Welcome page: photo behind the logo, text and buttons */
+.welcome-art.hero-photo {
+  background: var(--green) var(--banner-image) var(--banner-position, center) / cover no-repeat;
+  position: relative; display: flex; align-items: center; min-height: clamp(560px, 80vh, 760px);
+  padding: 56px 0 64px; color: #fff;
+}
+.welcome-art.hero-photo::before { content: ""; position: absolute; inset: 0; background: rgba(0, 0, 0, .5); }
+.welcome-art.hero-photo .container { position: relative; width: min(1100px, 100% - 32px); max-width: none; }
+.welcome-art.hero-photo .lead { color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, .4); }
+.welcome-art.hero-photo .jumble .piece img { filter: drop-shadow(0 8px 20px rgba(0, 0, 0, .3)); }
+
+/* Welcome page: compact portal buttons */
+.welcome-art .portal-buttons { gap: 10px; margin: 24px auto 0; max-width: 280px; }
+.welcome-art .portal-btn { padding: 14px 22px; border-radius: 12px; font-size: 1.05rem; line-height: 1.2; }
+@media (min-width: 900px) {
+  .welcome-art .portal-buttons { margin: 24px 0 0; max-width: 280px; }
+}
