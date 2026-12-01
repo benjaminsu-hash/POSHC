@@ -299,3 +299,18 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 /* Phones: Parent Acknowledgement button is green to draw attention */
 .subtabs button:last-child { background: var(--green); }
 .subtabs button:last-child[aria-selected="true"] { background: var(--ink); color: #fff; }
+
+/* Parent Acknowledgement row: same as the other rows in the list, just orange */
+@media (min-width: 900px) {
+  .side .side-ack {
+    width: 100%; margin: 0; padding: 8px 14px 8px 28px; text-align: left;
+    font-size: .92rem; font-weight: 400; border: 0; border-radius: 0;
+    background: var(--salmon); color: var(--ink); box-shadow: none;
+  }
+  .side .side-ack:hover { background: var(--salmon-dark); }
+  .side .side-ack[aria-current="true"] { background: var(--salmon); font-weight: 700; box-shadow: inset 4px 0 0 var(--ink); }
+  .side .side-drop { padding-bottom: 0; }
+}
+/* Phones: the Parent Acknowledgement button is orange too */
+.subtabs button:last-child { background: var(--salmon); }
+.subtabs button:last-child[aria-selected="true"] { background: var(--ink); color: #fff; }
