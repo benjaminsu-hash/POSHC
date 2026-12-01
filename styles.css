@@ -486,3 +486,9 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
 /* Callouts in the Welcome Guide */
 .callout { background: var(--green); border-radius: 16px; padding: 14px 18px; font-weight: 700; max-width: 62ch; }
 #guide-body .callout strong { font-weight: 800; }
+
+/* Password fields look like the other form fields (used on the admin login and set-password pages) */
+.enquiry-form input[type="password"] {
+  width: 100%; font: inherit; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 12px; background: #fff;
+}
+.enquiry-form input[type="password"]:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }

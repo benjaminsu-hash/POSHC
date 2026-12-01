@@ -34,7 +34,7 @@ Enquiries older than 12 months are deleted automatically on the 1st of each mont
 One-time Netlify setup (dashboard only, after this is merged and deployed):
 1. **Forms → Enable form detection**, then redeploy.
 2. **Project configuration → Identity → Enable Identity**, set registration to **Invite only**.
-3. **Identity → Users → Invite users** (client's email). Accept the invite, then edit the user and add the role `admin`.
+3. **Identity → Users → Invite users** (client's email). The emailed link opens a "Choose a password" page on `/admin/` (the site root forwards invite and reset links there; the browser code is `admin/identity.js`, a bundle of `@netlify/identity`). After they set a password, edit the user in Identity and add the role `admin` (it is never granted automatically). Until then they see "hasn't been given admin access yet". "Forgot your password?" on the login page sends a reset link that uses the same page.
 4. **Forms → Notifications → Add notification → Email** to `poshc@futures.family`, so each acknowledgement (and enquiry) is also emailed. Do this for the `acknowledgement` form at least.
 
 Only enquiries received after this is deployed appear in `/admin/`; earlier ones stay in the Netlify Forms tab.

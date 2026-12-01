@@ -37,6 +37,9 @@
     .admin-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
     .sig-img { display: block; background: #fff; border-radius: 10px; max-width: 280px; width: 100%; height: auto; margin-top: 6px; }
     .login-box { max-width: 420px; }
+    .forgot { margin: 16px 0 0; }
+    .linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+    .login-box h2 { margin: 0 0 8px; }
     .error { background: var(--salmon); padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; }
     [hidden] { display: none !important; }
   </style>
@@ -66,7 +69,23 @@
             <div class="field"><label for="password">Password</label>
               <input id="password" type="password" required autocomplete="current-password"></div>
             <button class="btn btn-primary btn-lg" type="submit">Log in</button>
+            <p class="forgot"><button type="button" id="forgot" class="linklike">Forgot your password?</button></p>
           </form>
+        </div>
+
+        <!-- Set your password (opened from the Netlify invite or password reset email) -->
+        <div id="setup-view" class="login-box" hidden>
+          <h2 id="setup-title">Choose a password</h2>
+          <p class="section-intro" id="setup-intro">Choose a password to finish setting up your account.</p>
+          <div class="error" id="setup-error" role="alert" hidden></div>
+          <form id="setup-form" class="enquiry-form">
+            <div class="field"><label for="new-password">New password (at least 8 characters)</label>
+              <input id="new-password" type="password" required minlength="8" autocomplete="new-password"></div>
+            <div class="field"><label for="new-password2">Type it again</label>
+              <input id="new-password2" type="password" required minlength="8" autocomplete="new-password"></div>
+            <button class="btn btn-primary btn-lg" type="submit" id="setup-submit">Set password</button>
+          </form>
+          <p id="setup-done" class="section-intro" hidden></p>
         </div>
 
         <!-- Enquiries -->
@@ -120,6 +139,7 @@
 
     function show(view) {
       $('login-view').hidden = view !== 'login';
+      $('setup-view').hidden = view !== 'setup';
       $('list-view').hidden = view !== 'list';
       $('logout').hidden = view !== 'list';
       $('status').hidden = view !== 'status';
@@ -304,7 +324,70 @@
     $('status-filter').addEventListener('change', render);
     $('service-filter').addEventListener('change', render);
 
-    load();
+    // Arriving from a Netlify invite or password-reset email: show the "choose a password" page
+    if (/[#&](invite|recovery)_token=/.test(location.hash)) { document.querySelector('.dash-title').textContent = 'Account setup'; show('setup'); } else { load(); }
+  </script>
+  <script type="module">
+    import { handleAuthCallback, acceptInvite, updateUser, requestPasswordRecovery } from '/admin/identity.js';
+    const $$ = (id) => document.getElementById(id);
+    const setupError = (msg) => { const e = $$('setup-error'); e.textContent = msg; e.hidden = !msg; };
+
+    // 1) Read the link from the email
+    let pending = null;
+    if (/[#&](invite|recovery)_token=/.test(location.hash)) {
+      try {
+        pending = await handleAuthCallback();
+        if (!pending || !['invite', 'recovery'].includes(pending.type)) throw new Error('unexpected');
+        if (pending.type === 'recovery') {
+          $$('setup-title').textContent = 'Reset your password';
+          $$('setup-intro').textContent = 'Choose a new password for your account.';
+          $$('setup-submit').textContent = 'Save new password';
+        }
+      } catch {
+        pending = null;
+        setupError('This link has expired or isn’t valid. Please ask for a new invite, or use “Forgot your password?” on the login page.');
+        $$('setup-form').hidden = true;
+      }
+    }
+
+    // 2) Save the new password
+    $$('setup-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      setupError('');
+      const pw = $$('new-password').value;
+      if (pw !== $$('new-password2').value) { setupError('The two passwords don’t match.'); return; }
+      if (pw.length < 8) { setupError('Please use at least 8 characters.'); return; }
+      const btn = $$('setup-submit'); btn.disabled = true;
+      try {
+        if (pending.type === 'invite') await acceptInvite(pending.token, pw);
+        else await updateUser({ password: pw });
+      } catch {
+        btn.disabled = false;
+        setupError('Sorry, we couldn’t save that password. The link may have expired. Please ask for a new invite.');
+        return;
+      }
+      history.replaceState(null, '', '/admin/');
+      const res = await fetch('/api/admin/enquiries', { credentials: 'same-origin' });
+      if (res.ok) { window.load(); return; }
+      // Password is saved, but the account has not been given the admin role yet
+      $$('setup-form').hidden = true;
+      $$('setup-title').textContent = 'Password saved';
+      const done = $$('setup-done');
+      done.hidden = false;
+      done.textContent = res.status === 403
+        ? 'Your account is ready, but it hasn’t been given admin access yet. Please ask the site owner to turn on admin access for you, then come back to this page and log in.'
+        : 'Your password is saved. You can now log in on this page.';
+    });
+
+    // 3) "Forgot your password?" on the login page
+    $$('forgot').addEventListener('click', async () => {
+      const email = $$('email').value.trim();
+      const err = $$('login-error');
+      if (!email) { err.textContent = 'Type your email address above first, then press “Forgot your password?”.'; err.hidden = false; return; }
+      try { await requestPasswordRecovery(email); } catch { /* same message either way, so we do not reveal who has an account */ }
+      err.textContent = 'If that email has an admin account, we’ve sent a link to reset the password.';
+      err.hidden = false;
+    });
   </script>
 </body>
 </html>
