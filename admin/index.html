@@ -61,6 +61,7 @@
     .edit-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .edit-bar select { font: inherit; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
     .viewing { font-weight: 700; }
+    #site-pick, #save-all { width: 170px; font-size: .95rem; padding: 9px 12px; line-height: 1.2; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
     .fmt { font: inherit; font-weight: 700; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
     .fmt:hover { background: var(--green); }
     .edit-hint { margin: 0; font-size: .85rem; }
@@ -153,7 +154,6 @@
                 <button type="button" class="btn btn-dark btn-sm" id="site-pick" title="Click to switch to the other page">Cedar College &#8645;</button>
                 <span class="viewing">page.</span>
                 <button type="button" class="btn btn-primary btn-sm" id="save-all" disabled>Publish</button>
-                <button type="button" class="btn btn-outline btn-sm" id="edit-refresh">Reload</button>
                 <span id="edit-status">No unpublished changes</span>
               </div>
               <p class="edit-hint">Click any text to edit it. Highlight words to format them. Press Publish to make your changes live. Every publish is kept under History.</p>
@@ -602,10 +602,6 @@
       if (dirtyCount() && !confirm('You have changes that are not published. Switch pages anyway and lose them?')) return;
       svc = svc === 'cedar' ? 'vacation' : 'cedar';
       $('site-pick').innerHTML = NAMES[svc] + ' &#8645;';
-      loadFrame();
-    });
-    $('edit-refresh').addEventListener('click', () => {
-      if (dirtyCount() && !confirm('You have changes that are not published. Reload anyway and lose them?')) return;
       loadFrame();
     });
     window.addEventListener('beforeunload', (e) => { if (dirtyCount()) { e.preventDefault(); e.returnValue = ''; } });
