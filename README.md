@@ -37,7 +37,7 @@ The admin page has an **Edit website** tab: the real Cedar College or Vacation C
 - Needs a production deploy to be published once so the new database tables are created.
 
 ## Enquiries admin (`/admin/`)
-The grey column on the left of the admin page ends with a **Verse of the day** (King James Version, public domain). It picks one verse a day from a list of 40 near the top of the admin script (`VERSES` in `admin/index.html`), the same one for everybody, using Adelaide's date. Add or change verses there.
+The grey column on the left of the admin page ends with a **Verse of the day** (King James Version, public domain). It picks one verse a day from a list of 20 near the top of the admin script (all about how God and Jesus love and welcome children) (`VERSES` in `admin/index.html`), the same one for everybody, using Adelaide's date. Add or change verses there.
 
 The Enquiries tab is switched off for now (no page links to the enquiry form), so `/admin/` shows only Acknowledgements. To bring it back, set `SHOW_ENQUIRIES = true` near the top of the script in `admin/index.html`.
 
