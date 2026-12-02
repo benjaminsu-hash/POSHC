@@ -108,9 +108,9 @@
       .side-greeting .gk .hand { animation: none; }
     }
     body.list-view .dash-title { display: none; }
-    /* On desktop the logo and Log out button sit at the far left, lined up with the greeting */
+    /* On desktop the logo sits at the far left (lined up with the greeting) and Log out at the far right */
     @media (min-width: 900px) {
-      .site-header .header-inner.container { width: 100%; max-width: none; margin: 0; padding-left: 32px; padding-right: 32px; justify-content: flex-start; }
+      .site-header .header-inner.container { width: 100%; max-width: none; margin: 0; padding-left: 32px; padding-right: 32px; justify-content: space-between; }
     }
     body.list-view main > .section > .container { width: 100%; max-width: none; }
     @media (max-width: 899px) {
