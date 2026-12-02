@@ -12,7 +12,7 @@ export default async (req: Request) => {
   if (!KEY.test(key)) return Response.json({ error: "Unknown section" }, { status: 400 })
   const db = getDatabase()
   const versions = await db.sql`
-    SELECT id, action, html, saved_at AS "savedAt", saved_by AS "savedBy"
+    SELECT id, action, html, saved_at AS "savedAt", saved_by AS "savedBy", saved_by_name AS "savedByName"
     FROM content_versions WHERE key = ${key} ORDER BY saved_at DESC LIMIT 40`
   return Response.json({ versions }, { headers: { "Cache-Control": "no-store" } })
 }

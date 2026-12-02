@@ -97,10 +97,10 @@
 
         <!-- Login -->
         <div id="login-view" class="login-box" hidden>
-          <p class="section-intro">Log in to view enquiries submitted through the website.</p>
+          <p class="section-intro">Log in with your email address and password.</p>
           <div class="error" id="login-error" role="alert" hidden></div>
           <form id="login-form" class="enquiry-form">
-            <div class="field"><label for="email">Email</label>
+            <div class="field"><label for="email">Email address</label>
               <input id="email" type="email" required autocomplete="username"></div>
             <div class="field"><label for="password">Password</label>
               <input id="password" type="password" required autocomplete="current-password"></div>
@@ -112,14 +112,16 @@
         <!-- Set your password (opened from the Netlify invite or password reset email) -->
         <div id="setup-view" class="login-box" hidden>
           <h2 id="setup-title">Choose a password</h2>
-          <p class="section-intro" id="setup-intro">Choose a password to finish setting up your account.</p>
+          <p class="section-intro" id="setup-intro">Fill in your details to finish setting up your account. Next time, you will log in with your email address and this password.</p>
           <div class="error" id="setup-error" role="alert" hidden></div>
           <form id="setup-form" class="enquiry-form">
-            <div class="field" id="setup-name-field"><label for="setup-name">Your name (shown in the greeting)</label>
-              <input id="setup-name" type="text" maxlength="100" autocomplete="name"></div>
-            <div class="field"><label for="new-password">New password (at least 8 characters)</label>
+            <div class="field" id="setup-name-field"><label for="setup-name">Full name</label>
+              <input id="setup-name" type="text" required maxlength="100" autocomplete="name"></div>
+            <div class="field" id="setup-email-field"><label for="setup-email">Email address (the one this invitation was sent to)</label>
+              <input id="setup-email" type="email" required maxlength="320" autocomplete="email"></div>
+            <div class="field"><label for="new-password">Password (at least 8 characters)</label>
               <input id="new-password" type="password" required minlength="8" autocomplete="new-password"></div>
-            <div class="field"><label for="new-password2">Type it again</label>
+            <div class="field"><label for="new-password2">Retype your password</label>
               <input id="new-password2" type="password" required minlength="8" autocomplete="new-password"></div>
             <button class="btn btn-primary btn-lg" type="submit" id="setup-submit">Set password</button>
           </form>
@@ -459,7 +461,7 @@
         method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ html: s.el.innerHTML }),
       });
-      if (res.ok) { s.orig = snapshot(s.el); s.dirty = false; s.bar.classList.remove('dirty'); s.status.textContent = 'Saved ✓ It is live now'; updateEditStatus(); setTimeout(() => { if (!s.dirty) s.bar.hidden = true; }, 2500); return true; }
+      if (res.ok) { try { const o = await res.clone().json(); editedMeta[s.key] = o; showMeta(s, o); } catch { /* keep the old line */ } s.orig = snapshot(s.el); s.dirty = false; s.bar.classList.remove('dirty'); s.status.textContent = 'Saved ✓ It is live now'; updateEditStatus(); setTimeout(() => { if (!s.dirty) s.bar.hidden = true; }, 2500); return true; }
       let msg = 'Could not save'; try { msg = (await res.json()).error || msg; } catch {}
       s.status.textContent = msg; return false;
     }
@@ -472,7 +474,21 @@
       if (failed) $('save-all').disabled = false;
     }
 
-    function startEditing() {
+    // "Last edited by <name> on <date>" under each section
+    let editedMeta = {};
+    function showMeta(s, m) {
+      if (!m) { s.metaLine.textContent = 'Not edited yet. Showing the original text.'; return; }
+      const who = m.updatedByName || m.updatedBy || 'someone';
+      const when = new Date(m.updatedAt).toLocaleString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+      s.metaLine.textContent = 'Last edited by ' + who + ' on ' + when;
+    }
+
+    async function startEditing() {
+      try {
+        const r = await fetch('/api/admin/content', { credentials: 'same-origin' });
+        editedMeta = {};
+        if (r.ok) for (const m of (await r.json()).meta || []) editedMeta[m.key] = m;
+      } catch { editedMeta = {}; }
       const win = frame.contentWindow, doc = frame.contentDocument;
       sections = [];
       const style = doc.createElement('style');
@@ -482,6 +498,7 @@
         .edit-ui { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 36px; padding: 10px 12px; background: #111; color: #fff; border-radius: 12px; font: 600 13px/1.3 Inter, system-ui, sans-serif; }
         .edit-ui.dirty { background: #b3261e; }
         .edit-ui[hidden] { display: none !important; }
+        .edit-meta { margin: 10px 0 18px; font: 600 12px/1.3 Inter, system-ui, sans-serif; color: #6b6b6b; }
         .edit-ui b { margin-right: auto; }
         .edit-ui button { font: inherit; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 2px solid #fff; background: transparent; color: #fff; cursor: pointer; }
         .edit-ui button.go { background: #BEDD96; border-color: #BEDD96; color: #111; }
@@ -647,8 +664,10 @@
         const mk = (text, cls) => { const x = doc.createElement('button'); x.type = 'button'; x.textContent = text; if (cls) x.className = cls; return x; };
         const saveBtn = mk('Save changes', 'go'), back = mk('Back to original');
         bar.append(b, st, saveBtn, back);
-        el.after(bar);
-        const s = { el, key, label, bar, status: st, saveBtn, orig: snapshot(el), dirty: false };
+        const metaLine = doc.createElement('div'); metaLine.className = 'edit-meta'; metaLine.contentEditable = 'false';
+        el.after(metaLine); metaLine.after(bar);
+        const s = { el, key, label, bar, status: st, saveBtn, orig: snapshot(el), dirty: false, metaLine };
+        showMeta(s, editedMeta[key]);
         sections.push(s);
         el.addEventListener('input', () => { s.dirty = snapshot(el) !== s.orig; bar.classList.toggle('dirty', s.dirty); st.textContent = s.dirty ? 'Not saved yet' : ''; if (s.dirty) bar.hidden = false; updateEditStatus(); });
         saveBtn.addEventListener('click', () => putSection(s));
@@ -730,12 +749,14 @@
 
     // 1) Read the link from the email
     let pending = null;
+    let invitedEmail = '';
     if (/[#&](invite|recovery)_token=/.test(location.hash)) {
       try {
         pending = await handleAuthCallback();
         if (!pending || !['invite', 'recovery'].includes(pending.type)) throw new Error('unexpected');
         if (pending.type === 'recovery') {
-          $$('setup-name-field').hidden = true;
+          $$('setup-name-field').hidden = true; $$('setup-email-field').hidden = true;
+          $$('setup-name').required = false; $$('setup-email').required = false;
           $$('setup-title').textContent = 'Reset your password';
           $$('setup-intro').textContent = 'Choose a new password for your account.';
           $$('setup-submit').textContent = 'Save new password';
@@ -752,12 +773,18 @@
       ev.preventDefault();
       setupError('');
       const pw = $$('new-password').value;
+      const typedEmail = $$('setup-email').value.trim();
+      if (pending.type === 'invite') {
+        if (!$$('setup-name').value.trim()) { setupError('Please type your full name.'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typedEmail)) { setupError('Please type your email address.'); return; }
+      }
       if (pw !== $$('new-password2').value) { setupError('The two passwords don’t match.'); return; }
       if (pw.length < 8) { setupError('Please use at least 8 characters.'); return; }
       const btn = $$('setup-submit'); btn.disabled = true;
       try {
         if (pending.type === 'invite') {
-          await acceptInvite(pending.token, pw);
+          const account = await acceptInvite(pending.token, pw);
+          invitedEmail = account && account.email ? String(account.email) : '';
           const nm = $$('setup-name').value.trim();
           if (nm) { try { await updateUser({ data: { full_name: nm } }); } catch { /* the greeting falls back to the email */ } }
         }
@@ -768,6 +795,13 @@
         return;
       }
       history.replaceState(null, '', '/admin/');
+      if (pending.type === 'invite' && invitedEmail && invitedEmail.toLowerCase() !== typedEmail.toLowerCase()) {
+        $$('setup-form').hidden = true;
+        $$('setup-title').textContent = 'Password saved';
+        const note = $$('setup-done'); note.hidden = false;
+        note.textContent = 'Your account is ready, but the email you typed is not the one this invitation was sent to. To log in, use ' + invitedEmail + ' and the password you just chose.';
+        return;
+      }
       const res = await fetch('/api/admin/enquiries', { credentials: 'same-origin' });
       if (res.ok) { window.load(); return; }
       // Password is saved, but the account has not been given the admin role yet
@@ -776,7 +810,7 @@
       const done = $$('setup-done');
       done.hidden = false;
       done.textContent = res.status === 403
-        ? 'Your account is ready, but it hasn’t been given admin access yet. Please ask the site owner to turn on admin access for you, then come back to this page and log in.'
+        ? 'Your account is ready, but it hasn’t been given admin access yet. Please ask the site owner to turn on admin access for you, then come back to this page and log in with your email address and password.'
         : 'Your password is saved. You can now log in on this page.';
     });
 
