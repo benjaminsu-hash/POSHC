@@ -134,6 +134,9 @@
       body.auth-view .login-box .btn-lg { display: block; margin-left: auto; margin-right: auto; }
     }
     #setup-title:empty { display: none; }
+    /* Shown only on small screens */
+    .desktop-note { display: none; margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: #FFE9E3; border: 2px solid var(--salmon); font-size: .9rem; line-height: 1.45; text-align: left; }
+    @media (max-width: 760px) { .desktop-note { display: block; } }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -155,6 +158,7 @@
         <!-- Login -->
         <div id="login-view" class="login-box" hidden>
           <p class="section-intro">Log in with your email address and password.</p>
+          <p class="desktop-note" role="note"><strong>Best on a computer.</strong> This admin area is designed for a laptop or desktop screen, so it may not look right on a phone. We recommend logging in on a computer.</p>
           <div class="error" id="login-error" role="alert" hidden></div>
           <form id="login-form" class="enquiry-form">
             <div class="field"><label for="email">Email address</label>
