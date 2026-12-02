@@ -10,7 +10,7 @@ export const MAX_HTML = 300_000
 // Only plain, safe page content is kept. Scripts, styles, forms, event handlers and odd links are removed.
 const options: sanitizeHtml.IOptions = {
   allowedTags: [
-    "h2", "h3", "h4", "p", "br", "hr", "ul", "ol", "li", "strong", "b", "em", "i", "u", "small", "blockquote",
+    "h2", "h3", "h4", "p", "br", "hr", "ul", "ol", "li", "strong", "b", "em", "i", "u", "s", "strike", "small", "blockquote",
     "a", "img", "div", "span", "address",
     "table", "thead", "tbody", "tr", "th", "td",
   ],
