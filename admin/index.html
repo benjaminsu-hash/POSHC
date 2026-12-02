@@ -67,6 +67,8 @@
     .fmt { font: inherit; font-weight: 700; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
     .fmt:hover { background: var(--green); }
     .edit-hint { margin: 0; font-size: .85rem; }
+    .edit-bar .edit-row { align-items: flex-start; }
+    .view-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 40px; }
     .pub { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     #edit-status { font-weight: 700; font-size: .8rem; text-align: center; }
     /* The website view is almost the full width of the screen, not squeezed into the page column */
@@ -151,9 +153,11 @@
           <div id="edit-view" hidden>
             <div class="edit-bar">
               <div class="edit-row">
-                <span class="viewing">You are now viewing the</span>
-                <button type="button" class="btn btn-dark btn-sm" id="site-pick" title="Click to switch to the other page">Cedar College &#8645;</button>
-                <span class="viewing">page.</span>
+                <div class="view-line">
+                  <span class="viewing">You are now viewing the</span>
+                  <button type="button" class="btn btn-dark btn-sm" id="site-pick" title="Click to switch to the other page">Cedar College &#8645;</button>
+                  <span class="viewing">page.</span>
+                </div>
                 <div class="pub">
                   <button type="button" class="btn btn-primary btn-sm" id="save-all" disabled>Publish</button>
                   <span id="edit-status">No unpublished changes</span>
