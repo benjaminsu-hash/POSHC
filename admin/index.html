@@ -59,24 +59,25 @@
     .admin-nav button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
     .admin-main .admin-bar { margin-top: 0; }
 
-    /* Hover a letter of the greeting and a little child pops up behind it */
-    .side-greeting { isolation: isolate; }
+    /* Hover a letter of the greeting and a tiny child peeks over it or around its side.
+       The head is behind the letter and the hands grip its edge in front of it. */
+    .side-greeting { isolation: isolate; line-height: 1.1; }
     .side-greeting .gw { display: inline-block; white-space: nowrap; }
     .side-greeting .gl { position: relative; display: inline-block; cursor: default; }
-    .side-greeting .gc { position: relative; z-index: 1; }
-    .side-greeting .gk { position: absolute; left: 50%; top: 50%; width: 2.2em; height: 3em; z-index: 0; pointer-events: none;
-      transform: translate(-50%, -57%) scale(0); opacity: 0; transform-origin: 50% 85%;
-      transition: transform .25s ease .55s, opacity .25s ease .55s; }
-    .side-greeting .gl:hover .gk { transform: translate(-50%, -57%) scale(1); opacity: 1;
-      transition: transform .4s cubic-bezier(.34, 1.7, .64, 1), opacity .12s ease; }
-    .side-greeting .gk svg { width: 100%; height: 100%; overflow: visible; display: block; }
-    .side-greeting .gk .arm { transform-box: view-box; animation: kid-wave .55s ease-in-out infinite alternate; animation-play-state: paused; }
-    .side-greeting .gk .arm.r { animation-delay: -.27s; }
-    .side-greeting .gl:hover .gk .arm { animation-play-state: running; }
-    @keyframes kid-wave { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+    .side-greeting .gc { position: relative; z-index: 1; display: inline-block; }
+    .side-greeting .gk { position: absolute; left: var(--ax, 50%); top: var(--ay, 0); width: 1em; height: 1em; margin: -.5em 0 0 -.5em; pointer-events: none; overflow: visible; display: block;
+      transform: scale(0); opacity: 0; transform-origin: 50% 50%;
+      transition: transform .22s ease .5s, opacity .2s ease .5s; }
+    .side-greeting .gk.back { z-index: 0; }
+    .side-greeting .gk.front { z-index: 2; }
+    .side-greeting .gl:hover .gk { transform: scale(1); opacity: 1; transition: transform .38s cubic-bezier(.34, 1.7, .64, 1), opacity .1s ease; }
+    .side-greeting .gk .hand { animation: kid-grip .7s ease-in-out infinite alternate; animation-play-state: paused; }
+    .side-greeting .gk .hand.b { animation-delay: -.35s; }
+    .side-greeting .gl:hover .gk .hand { animation-play-state: running; }
+    @keyframes kid-grip { from { transform: translateY(0); } to { transform: translateY(-1.2px); } }
     @media (prefers-reduced-motion: reduce) {
       .side-greeting .gk, .side-greeting .gl:hover .gk { transition: none; }
-      .side-greeting .gk .arm { animation: none; }
+      .side-greeting .gk .hand { animation: none; }
     }
     body.list-view .dash-title { display: none; }
     body.list-view main > .section > .container { width: calc(100% - 48px); max-width: none; }
@@ -264,52 +265,97 @@
     }
 
 
-    // The greeting, with a little child character that pops up behind each letter you hover over
+    // The greeting. Hover a letter and a tiny child peeks over the top of it, or round its side.
     const SKIN = ['#F6D0B5', '#E0A97F', '#B9794F', '#8D5524', '#F1C9A5'];
     const HAIR = ['#3B2A20', '#8A5A2B', '#E7B84A', '#1F1F1F', '#B5651D', '#D4552F'];
-    const SHIRT = ['#FF8A70', '#BEDD96', '#FFD166', '#7FB7FF', '#C9A7FF', '#FF9FB2', '#5FD0B0'];
-    function kidSvg(i) {
-      const skin = SKIN[(i * 3) % SKIN.length], hair = HAIR[(i * 5 + 1) % HAIR.length], shirt = SHIRT[(i * 2) % SHIRT.length];
-      const style = i % 6;
+    const OVER = ['over', 'over-l', 'over', 'over-r'];   // children peer over the top of most letters; the first and last letters have one peeking round the side
+    // A small head (drawn in a 40 x 40 box) centred on (cx, cy), looking towards the letter
+    function headSvg(cx, cy, i, look) {
+      const skin = SKIN[(i * 3) % SKIN.length], hair = HAIR[(i * 5 + 1) % HAIR.length], style = i % 6;
       const fringe = `<path d="M15 28 Q15 11 30 11 Q45 11 45 28 Q38 20 30 20 Q22 20 15 28Z" fill="${hair}"/>`;
       const back = [
         '',
         `<circle cx="13" cy="27" r="6.5" fill="${hair}"/><circle cx="47" cy="27" r="6.5" fill="${hair}"/>`,
         `<circle cx="30" cy="9" r="7.5" fill="${hair}"/>`,
         `<circle cx="16" cy="19" r="6.5" fill="${hair}"/><circle cx="24" cy="12" r="6.5" fill="${hair}"/><circle cx="36" cy="12" r="6.5" fill="${hair}"/><circle cx="44" cy="19" r="6.5" fill="${hair}"/>`,
-        `<path d="M12 26 Q12 7 30 7 Q48 7 48 26 V45 H41 V28 H19 V45 H12Z" fill="${hair}"/>`,
+        `<path d="M12 26 Q12 7 30 7 Q48 7 48 26 V40 H41 V28 H19 V40 H12Z" fill="${hair}"/>`,
         `<path d="M14 24 L17 8 L23 17 L30 5 L37 17 L43 8 L46 24Z" fill="${hair}"/>`,
       ][style];
-      return `<svg viewBox="0 0 60 84" aria-hidden="true" focusable="false">`
-        + `<g class="arm l" style="transform-origin:16px 54px"><path d="M16 54 L5 36" stroke="${shirt}" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="5" cy="33" r="4.8" fill="${skin}"/></g>`
-        + `<g class="arm r" style="transform-origin:44px 54px"><path d="M44 54 L55 36" stroke="${shirt}" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="55" cy="33" r="4.8" fill="${skin}"/></g>`
-        + `<path d="M13 52 Q13 46 20 46 H40 Q47 46 47 52 V84 H13Z" fill="${shirt}"/>`
-        + `<rect x="26" y="40" width="8" height="8" rx="3" fill="${skin}"/>`
+      const lx = look[0] * 3, ly = look[1] * 3;   // where the eyes are looking
+      return `<g transform="translate(${cx} ${cy}) scale(0.47) translate(-30 -28)">`
         + back
         + `<circle cx="30" cy="28" r="15" fill="${skin}"/>`
-        + (style === 4 || style === 5 ? '' : '')
         + fringe
-        + `<circle cx="24" cy="30" r="1.9" fill="#222"/><circle cx="36" cy="30" r="1.9" fill="#222"/>`
-        + `<circle cx="20" cy="35" r="2.8" fill="#FF8A70" opacity=".45"/><circle cx="40" cy="35" r="2.8" fill="#FF8A70" opacity=".45"/>`
-        + `<path d="M24.5 36 Q30 41.5 35.5 36" stroke="#222" stroke-width="1.9" stroke-linecap="round" fill="none"/>`
-        + `</svg>`;
+        + `<circle cx="23.5" cy="30" r="4" fill="#fff"/><circle cx="36.5" cy="30" r="4" fill="#fff"/>`
+        + `<circle cx="${23.5 + lx}" cy="${30 + ly}" r="2.1" fill="#222"/><circle cx="${36.5 + lx}" cy="${30 + ly}" r="2.1" fill="#222"/>`
+        + `<circle cx="19" cy="36" r="2.6" fill="#FF8A70" opacity=".45"/><circle cx="41" cy="36" r="2.6" fill="#FF8A70" opacity=".45"/>`
+        + `<path d="M25.5 37 Q30 40.5 34.5 37" stroke="#222" stroke-width="1.8" stroke-linecap="round" fill="none"/>`
+        + `</g>`;
     }
+    const handSvg = (x, y, skin, cls) => `<g class="hand ${cls}"><circle cx="${x}" cy="${y}" r="2.7" fill="${skin}"/></g>`;
+    // Returns the head (drawn behind the letter) and the hands (drawn in front of it), plus where the child is anchored
+    function peekParts(i, side) {
+      const mode = side || OVER[i % OVER.length], skin = SKIN[(i * 3) % SKIN.length];
+      let head, hands, anchor;
+      if (mode === 'side-r') {          // peeking round the right edge of the letter
+        head = headSvg(24.5, 20, i, [-1, 0.3]); hands = handSvg(19.5, 26, skin, 'a'); anchor = 'right';
+      } else if (mode === 'side-l') {   // peeking round the left edge
+        head = headSvg(15.5, 20, i, [1, 0.3]); hands = handSvg(20.5, 26, skin, 'a'); anchor = 'left';
+      } else {                          // peering over the top
+        const dx = mode === 'over-l' ? -6 : mode === 'over-r' ? 6 : 0;
+        head = headSvg(20 + dx, 13.5, i, [0, 0.7]);
+        hands = handSvg(13.5 + dx, 20.5, skin, 'a') + handSvg(26.5 + dx, 20.5, skin, 'b'); anchor = 'top';
+      }
+      const wrap = (inner) => `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" style="overflow:visible">${inner}</svg>`;
+      return { back: wrap(head), front: wrap(hands), anchor };
+    }
+    // Put each child exactly on its letter, using the real size of the letter's ink
+    let measureCtx = null;
+    function placeKids() {
+      const el = $('side-greeting');
+      if (!el || !el.querySelector('.gl')) return;
+      measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
+      const cs = getComputedStyle(el), F = parseFloat(cs.fontSize);
+      const L = parseFloat(cs.lineHeight) || F * 1.1;
+      measureCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      el.querySelectorAll('.gl').forEach((gl) => {
+        const m = measureCtx.measureText(gl.querySelector('.gc').textContent);
+        const half = (L - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2;
+        const base = half + m.fontBoundingBoxAscent;
+        const top = base - m.actualBoundingBoxAscent, bottom = base + m.actualBoundingBoxDescent;
+        const left = -m.actualBoundingBoxLeft, right = m.actualBoundingBoxRight;
+        const midY = top + (bottom - top) * 0.4;
+        const a = gl.dataset.anchor;
+        const x = a === 'right' ? right : a === 'left' ? left : (left + right) / 2;
+        const y = a === 'top' ? top : midY;
+        gl.style.setProperty('--ax', x + 'px');
+        gl.style.setProperty('--ay', y + 'px');
+      });
+    }
+    window.addEventListener('resize', placeKids);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeKids);
     function setGreeting(text) {
       const el = $('side-greeting');
       el.replaceChildren();
       el.setAttribute('aria-label', text);
       let n = 0;
+      const total = String(text).replace(/ /g, '').length;
       String(text).split(' ').forEach((word, wi, words) => {
         const w = document.createElement('span'); w.className = 'gw'; w.setAttribute('aria-hidden', 'true');
         for (const ch of word) {
           const l = document.createElement('span'); l.className = 'gl';
+          const parts = peekParts(n, n === 0 ? 'side-l' : n === total - 1 ? 'side-r' : '');
+          n++;
+          l.dataset.anchor = parts.anchor;
+          const back = document.createElement('span'); back.className = 'gk back'; back.innerHTML = parts.back;
           const c = document.createElement('span'); c.className = 'gc'; c.textContent = ch;
-          const k = document.createElement('span'); k.className = 'gk'; k.innerHTML = kidSvg(n++);
-          l.append(k, c); w.append(l);
+          const front = document.createElement('span'); front.className = 'gk front'; front.innerHTML = parts.front;
+          l.append(back, c, front); w.append(l);
         }
         el.append(w);
         if (wi < words.length - 1) el.append(' ');
       });
+      placeKids();
     }
 
     // "Hello <first name>": the name set on the account, or the start of the email address if no name is set
