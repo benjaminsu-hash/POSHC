@@ -63,6 +63,11 @@
        The head is behind the letter and the hands grip its edge in front of it. */
     .side-greeting { isolation: isolate; line-height: 1.1; }
     .side-greeting .gw { display: inline-block; white-space: nowrap; }
+    /* On desktop: "Hello" on one line, the name on the line below, nice and big */
+    @media (min-width: 900px) {
+      .side-greeting { font-size: clamp(2.8rem, 4.2vw, 3.8rem); line-height: 1.2; padding-top: .45em; margin-bottom: 14px; }
+      .side-greeting .gw { display: block; }
+    }
     .side-greeting .gl { position: relative; display: inline-block; cursor: default; }
     .side-greeting .gc { position: relative; z-index: 1; display: inline-block; }
     .side-greeting .gk { position: absolute; left: var(--ax, 50%); top: var(--ay, 0); width: 1em; height: 1em; margin: -.5em 0 0 -.5em; pointer-events: none; overflow: visible; display: block;
@@ -332,8 +337,20 @@
         gl.style.setProperty('--ay', y + 'px');
       });
     }
-    window.addEventListener('resize', placeKids);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeKids);
+    // A long name gets a smaller size so it still fits beside the page
+    function fitGreeting() {
+      const el = $('side-greeting');
+      if (!el) return;
+      el.style.fontSize = '';
+      if (!window.matchMedia('(min-width: 900px)').matches) return;
+      const avail = el.clientWidth;
+      let widest = 0;
+      el.querySelectorAll('.gw').forEach((w) => { const r = document.createRange(); r.selectNodeContents(w); widest = Math.max(widest, r.getBoundingClientRect().width); });
+      if (avail && widest > avail) el.style.fontSize = Math.max(parseFloat(getComputedStyle(el).fontSize) * avail / widest * 0.96, 26) + 'px';
+    }
+    const refreshGreeting = () => { fitGreeting(); placeKids(); };
+    window.addEventListener('resize', refreshGreeting);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshGreeting);
     function setGreeting(text) {
       const el = $('side-greeting');
       el.replaceChildren();
@@ -355,7 +372,7 @@
         el.append(w);
         if (wi < words.length - 1) el.append(' ');
       });
-      placeKids();
+      refreshGreeting();
     }
 
     // "Hello <first name>": the name set on the account, or the start of the email address if no name is set
