@@ -445,7 +445,7 @@
         method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ html: s.el.innerHTML }),
       });
-      if (res.ok) { s.orig = snapshot(s.el); s.dirty = false; s.bar.classList.remove('dirty'); s.status.textContent = 'Saved ✓ It is live now'; updateEditStatus(); return true; }
+      if (res.ok) { s.orig = snapshot(s.el); s.dirty = false; s.bar.classList.remove('dirty'); s.status.textContent = 'Saved ✓ It is live now'; updateEditStatus(); setTimeout(() => { if (!s.dirty) s.bar.hidden = true; }, 2500); return true; }
       let msg = 'Could not save'; try { msg = (await res.json()).error || msg; } catch {}
       s.status.textContent = msg; return false;
     }
@@ -467,6 +467,7 @@
         .edit-target:focus { outline: 2px dashed #FF8A70; outline-offset: 0; }
         .edit-ui { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 36px; padding: 10px 12px; background: #111; color: #fff; border-radius: 12px; font: 600 13px/1.3 Inter, system-ui, sans-serif; }
         .edit-ui.dirty { background: #b3261e; }
+        .edit-ui[hidden] { display: none !important; }
         .edit-ui b { margin-right: auto; }
         .edit-ui button { font: inherit; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 2px solid #fff; background: transparent; color: #fff; cursor: pointer; }
         .edit-ui button.go { background: #BEDD96; border-color: #BEDD96; color: #111; }
@@ -626,6 +627,7 @@
         el.contentEditable = 'true'; el.spellcheck = true; el.classList.add('edit-target');
         const bar = doc.createElement('div'); bar.className = 'edit-ui';
         bar.contentEditable = 'false';
+        bar.hidden = true;   // shown only once a change has been made
         const b = doc.createElement('b'); b.textContent = 'Editing: ' + label;
         const st = doc.createElement('span'); st.className = 'st';
         const mk = (text, cls) => { const x = doc.createElement('button'); x.type = 'button'; x.textContent = text; if (cls) x.className = cls; return x; };
@@ -634,7 +636,7 @@
         el.after(bar);
         const s = { el, key, label, bar, status: st, saveBtn, orig: snapshot(el), dirty: false };
         sections.push(s);
-        el.addEventListener('input', () => { s.dirty = snapshot(el) !== s.orig; bar.classList.toggle('dirty', s.dirty); st.textContent = s.dirty ? 'Not saved yet' : ''; updateEditStatus(); });
+        el.addEventListener('input', () => { s.dirty = snapshot(el) !== s.orig; bar.classList.toggle('dirty', s.dirty); st.textContent = s.dirty ? 'Not saved yet' : ''; if (s.dirty) bar.hidden = false; updateEditStatus(); });
         saveBtn.addEventListener('click', () => putSection(s));
         back.addEventListener('click', async () => {
           if (!confirm(`Put “${label}” back to the original text? Your edits to it will be removed from the live site.`)) return;
