@@ -440,12 +440,12 @@
     function snapshot(el) { return el.innerHTML; }
 
     async function putSection(s) {
-      s.status.textContent = 'Publishing…';
+      s.status.textContent = 'Saving…';
       const res = await fetch('/api/admin/content?key=' + encodeURIComponent(s.key), {
         method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ html: s.el.innerHTML }),
       });
-      if (res.ok) { s.orig = snapshot(s.el); s.dirty = false; s.bar.classList.remove('dirty'); s.status.textContent = 'Published ✓ It is live now'; updateEditStatus(); return true; }
+      if (res.ok) { s.orig = snapshot(s.el); s.dirty = false; s.bar.classList.remove('dirty'); s.status.textContent = 'Saved ✓ It is live now'; updateEditStatus(); return true; }
       let msg = 'Could not save'; try { msg = (await res.json()).error || msg; } catch {}
       s.status.textContent = msg; return false;
     }
@@ -559,12 +559,12 @@
         const b = doc.createElement('b'); b.textContent = 'Editing: ' + label;
         const st = doc.createElement('span'); st.className = 'st';
         const mk = (text, cls) => { const x = doc.createElement('button'); x.type = 'button'; x.textContent = text; if (cls) x.className = cls; return x; };
-        const saveBtn = mk('Publish this section', 'go'), hist = mk('History'), back = mk('Back to original');
+        const saveBtn = mk('Save changes', 'go'), hist = mk('History'), back = mk('Back to original');
         bar.append(b, st, saveBtn, hist, back);
         el.after(bar);
         const s = { el, key, label, bar, status: st, saveBtn, orig: snapshot(el), dirty: false };
         sections.push(s);
-        el.addEventListener('input', () => { s.dirty = snapshot(el) !== s.orig; bar.classList.toggle('dirty', s.dirty); st.textContent = s.dirty ? 'Not published yet' : ''; updateEditStatus(); });
+        el.addEventListener('input', () => { s.dirty = snapshot(el) !== s.orig; bar.classList.toggle('dirty', s.dirty); st.textContent = s.dirty ? 'Not saved yet' : ''; updateEditStatus(); });
         saveBtn.addEventListener('click', () => putSection(s));
         hist.addEventListener('click', () => openHistory(s));
         back.addEventListener('click', async () => {
@@ -624,7 +624,7 @@
           const prev = document.createElement('div'); prev.className = 'hist-prev'; prev.textContent = v.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) + '…';
           const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-dark btn-sm'; b.textContent = 'Restore this version';
           b.addEventListener('click', () => {
-            s.el.innerHTML = v.html; s.dirty = true; s.bar.classList.add('dirty'); s.status.textContent = 'Restored. Press Publish to make it live.'; updateEditStatus();
+            s.el.innerHTML = v.html; s.dirty = true; s.bar.classList.add('dirty'); s.status.textContent = 'Restored. Press Save changes to make it live.'; updateEditStatus();
             $('hist').hidden = true; s.el.scrollIntoView({ block: 'center' });
           });
           row.append(prev, b);
