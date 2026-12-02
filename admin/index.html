@@ -159,7 +159,7 @@
                   <span class="viewing">You are now viewing the</span>
                   <button type="button" class="btn btn-dark btn-sm" id="site-pick" title="Click to switch to the other page">Cedar College &#8645;</button>
                   <span class="viewing">page.</span>
-                  <a class="btn btn-outline btn-sm" id="preview-link" href="/cedar/" target="_blank" rel="noopener" title="Open the page the way visitors see it, in a new tab">Preview &#8599;</a>
+                  <a class="btn btn-outline btn-sm" id="preview-link" href="/cedar/?preview=1" target="_blank" title="Open the page the way visitors see it, in a new tab">Preview &#8599;</a>
                 </div>
                 <div class="pub">
                   <button type="button" class="btn btn-primary btn-sm" id="save-all" disabled>Publish</button>
@@ -221,6 +221,7 @@
       all = (await res.json()).enquiries;
       acks = (await res2.json()).acknowledgements;
       render(); show('list');
+      if (window.openEditorFromHash) window.openEditorFromHash();
     }
 
     async function api(id, method, body) {
@@ -673,11 +674,15 @@
     // Toolbar
     $('save-all').addEventListener('click', saveAll);
     const NAMES = { cedar: 'Cedar College', vacation: 'Vacation Care' };
+    $('preview-link').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.open(SITE[svc] + '?preview=1', 'poshc-preview');   // same named tab each time, so previews don't pile up
+    });
     $('site-pick').addEventListener('click', () => {
       if (dirtyCount() && !confirm('You have changes that are not published. Switch pages anyway and lose them?')) return;
       svc = svc === 'cedar' ? 'vacation' : 'cedar';
       $('site-pick').innerHTML = NAMES[svc] + ' &#8645;';
-      $('preview-link').href = SITE[svc];
+      $('preview-link').href = SITE[svc] + '?preview=1';
       loadFrame();
     });
     window.addEventListener('beforeunload', (e) => { if (dirtyCount()) { e.preventDefault(); e.returnValue = ''; } });
@@ -696,6 +701,14 @@
     $('search').addEventListener('input', render);
     $('status-filter').addEventListener('change', render);
     $('service-filter').addEventListener('change', render);
+
+    // Coming back from the Preview page: open the editor on the same page again
+    window.openEditorFromHash = () => {
+      const m = /^#edit=(cedar|vacation)$/.exec(location.hash);
+      if (!m) return false;
+      svc = m[1]; $('site-pick').innerHTML = NAMES[svc] + ' &#8645;'; $('preview-link').href = SITE[svc] + '?preview=1';
+      history.replaceState(null, '', '/admin/'); setTab('edit'); return true;
+    };
 
     // Arriving from a Netlify invite or password-reset email: show the "choose a password" page
     if (/[#&](invite|recovery)_token=/.test(location.hash)) { document.querySelector('.dash-title').textContent = 'Account setup'; show('setup'); } else { load(); }
