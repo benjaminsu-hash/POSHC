@@ -67,7 +67,8 @@
     .fmt { font: inherit; font-weight: 700; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
     .fmt:hover { background: var(--green); }
     .edit-hint { margin: 0; font-size: .85rem; }
-    #edit-status { font-weight: 700; font-size: .9rem; margin-left: auto; }
+    .pub { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    #edit-status { font-weight: 700; font-size: .8rem; text-align: center; }
     /* The website view is almost the full width of the screen, not squeezed into the page column */
     #edit-view { width: calc(100vw - 60px); margin-left: calc(50% - 50vw + 30px); }
     @media (max-width: 700px) { #edit-view { width: 100%; margin-left: 0; } }
@@ -153,8 +154,10 @@
                 <span class="viewing">You are now viewing the</span>
                 <button type="button" class="btn btn-dark btn-sm" id="site-pick" title="Click to switch to the other page">Cedar College &#8645;</button>
                 <span class="viewing">page.</span>
-                <span id="edit-status">No unpublished changes</span>
-                <button type="button" class="btn btn-primary btn-sm" id="save-all" disabled>Publish</button>
+                <div class="pub">
+                  <button type="button" class="btn btn-primary btn-sm" id="save-all" disabled>Publish</button>
+                  <span id="edit-status">No unpublished changes</span>
+                </div>
               </div>
               <p class="edit-hint">Click any text to edit it. Click a button to change its text and where it goes. Highlight words to format them. Press Publish to make your changes live.</p>
             </div>
