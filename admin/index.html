@@ -61,6 +61,8 @@
     .edit-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .edit-bar select { font: inherit; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
     .viewing { font-weight: 700; }
+    #preview-link { color: #fff; border: 2px solid #fff; background: transparent; font-size: .95rem; padding: 9px 16px; min-height: 40px; display: inline-flex; align-items: center; }
+    #preview-link:hover { background: #fff; color: var(--ink); }
     #site-pick { background: transparent; color: var(--green); border: 2px solid var(--green); }
     #site-pick:hover { background: var(--green); color: var(--ink); }
     #site-pick, #save-all { width: 170px; font-size: .95rem; padding: 9px 12px; line-height: 1.2; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
@@ -157,13 +159,14 @@
                   <span class="viewing">You are now viewing the</span>
                   <button type="button" class="btn btn-dark btn-sm" id="site-pick" title="Click to switch to the other page">Cedar College &#8645;</button>
                   <span class="viewing">page.</span>
+                  <a class="btn btn-outline btn-sm" id="preview-link" href="/cedar/" target="_blank" rel="noopener" title="Open the page the way visitors see it, in a new tab">Preview &#8599;</a>
                 </div>
                 <div class="pub">
                   <button type="button" class="btn btn-primary btn-sm" id="save-all" disabled>Publish</button>
                   <span id="edit-status">No unpublished changes</span>
                 </div>
               </div>
-              <p class="edit-hint">Click any text to edit it. Click a button to change its text and where it goes. Highlight words to format them. Press Publish to make your changes live.</p>
+              <p class="edit-hint">Click any text to edit it. Click a button to change its text and where it goes. Highlight words to format them. Press Publish to make your changes live, then use Preview to see the page the way visitors do.</p>
             </div>
             <p id="edit-loading" class="section-intro">Loading the website…</p>
             <iframe id="edit-frame" title="The website, ready to edit"></iframe>
@@ -674,6 +677,7 @@
       if (dirtyCount() && !confirm('You have changes that are not published. Switch pages anyway and lose them?')) return;
       svc = svc === 'cedar' ? 'vacation' : 'cedar';
       $('site-pick').innerHTML = NAMES[svc] + ' &#8645;';
+      $('preview-link').href = SITE[svc];
       loadFrame();
     });
     window.addEventListener('beforeunload', (e) => { if (dirtyCount()) { e.preventDefault(); e.returnValue = ''; } });

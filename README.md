@@ -40,7 +40,7 @@ The Enquiries tab is switched off for now (no page links to the enquiry form), s
 
 Enquiry form submissions are saved to a Netlify Database (Postgres) table `enquiries` by `netlify/functions/save-enquiry.mts` (schema in `netlify/database/migrations/`). The admin page reads and manages them behind a Netlify Identity login (role `admin`): change status (new/contacted/enrolled/closed), add internal notes, delete, export CSV.
 
-Enquiries older than 12 months are deleted automatically on the 1st of each month (`purge-old-enquiries.mts`, change `RETENTION_MONTHS` to adjust).
+Enquiries and Parent Acknowledgements older than 12 months are deleted automatically on the 1st of each month (`purge-old-records.mts`, change `RETENTION_MONTHS` to adjust). Export a CSV from the admin page first if a copy is needed. Families will need to complete the acknowledgement again once theirs has been deleted.
 
 One-time Netlify setup (dashboard only, after this is merged and deployed):
 1. **Forms → Enable form detection**, then redeploy.
