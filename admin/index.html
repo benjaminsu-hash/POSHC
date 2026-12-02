@@ -57,10 +57,12 @@
     .login-box h2 { margin: 0 0 8px; }
     .error { background: var(--salmon); padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; }
     /* Edit website */
-    .edit-bar { position: sticky; top: var(--site-header-h, 64px); z-index: 9; background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 10px 12px; margin: 16px 0 10px; display: grid; gap: 8px; }
+        .edit-bar { position: sticky; top: var(--site-header-h, 64px); z-index: 9; background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 10px 12px; margin: 16px 0 10px; display: grid; gap: 8px; }
     .edit-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .edit-bar select { font: inherit; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
     .viewing { font-weight: 700; }
+    #site-pick { background: transparent; color: var(--green); border: 2px solid var(--green); }
+    #site-pick:hover { background: var(--green); color: var(--ink); }
     #site-pick, #save-all { width: 170px; font-size: .95rem; padding: 9px 12px; line-height: 1.2; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
     .fmt { font: inherit; font-weight: 700; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
     .fmt:hover { background: var(--green); }
