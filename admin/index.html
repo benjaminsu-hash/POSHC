@@ -49,7 +49,7 @@
     }
     /* After login: the greeting and the pages as a list on the left, the page on the right */
     .admin-shell { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 0; align-items: start; }
-    .admin-side { position: sticky; top: var(--site-header-h, 64px); align-self: start; min-height: calc(100vh - var(--site-header-h, 64px)); overflow-y: auto; box-sizing: border-box;
+    .admin-side { display: flex; flex-direction: column; position: sticky; top: var(--site-header-h, 64px); align-self: start; min-height: calc(100vh - var(--site-header-h, 64px)); overflow-y: auto; box-sizing: border-box;
       background: #f0f0f0; border-right: 1px solid rgba(0,0,0,.08); padding: 44px 32px 32px; }
     .admin-main { padding: 36px 40px 48px; min-width: 0; }
     .side-greeting { margin: 0 0 18px; font-family: var(--font-head); font-weight: 700; font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
@@ -60,6 +60,11 @@
     .admin-nav button:hover { background: #e7e7e7; }
     .admin-nav button[aria-selected="true"] { font-weight: 700; background: #e2e2e2; box-shadow: inset 5px 0 0 var(--salmon); }
     .admin-nav button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+    .side-verse { margin-top: auto; padding-top: 28px; }
+    .side-verse > * { margin: 0; }
+    .verse-label { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6b6b6b; margin-bottom: 8px !important; }
+    .verse-text { font-size: .9rem; line-height: 1.5; font-style: italic; color: #333; }
+    .verse-ref { margin-top: 8px !important; font-size: .8rem; font-weight: 700; color: #333; }
     .admin-main .admin-bar { margin-top: 0; }
     body.list-view main > .section { padding: 0; }
 
@@ -199,6 +204,11 @@
               <li><button type="button" role="tab" id="tab-ack" aria-selected="true">Acknowledgements</button></li>
               <li><button type="button" role="tab" id="tab-edit" aria-selected="false">Edit website</button></li>
             </ul>
+            <div class="side-verse" aria-label="Verse of the day">
+              <p class="verse-label">Verse of the day</p>
+              <p class="verse-text" id="verse-text"></p>
+              <p class="verse-ref" id="verse-ref"></p>
+            </div>
           </aside>
           <div class="admin-main">
           <div class="admin-bar">
@@ -279,6 +289,17 @@
       $('status').hidden = view !== 'status';
     }
 
+
+    // Verse of the day: one verse a day, the same for everyone (King James Version)
+    const VERSES = [["John 3:16","For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life."],["Psalm 23:1","The LORD is my shepherd; I shall not want."],["Philippians 4:13","I can do all things through Christ which strengtheneth me."],["Jeremiah 29:11","For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end."],["Proverbs 3:5-6","Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths."],["Isaiah 41:10","Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness."],["Romans 8:28","And we know that all things work together for good to them that love God, to them who are the called according to his purpose."],["Joshua 1:9","Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest."],["Psalm 46:1","God is our refuge and strength, a very present help in trouble."],["Matthew 11:28","Come unto me, all ye that labour and are heavy laden, and I will give you rest."],["Psalm 118:24","This is the day which the LORD hath made; we will rejoice and be glad in it."],["Lamentations 3:22-23","It is of the LORD'S mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness."],["Galatians 6:9","And let us not be weary in well doing: for in due season we shall reap, if we faint not."],["Psalm 37:4","Delight thyself also in the LORD; and he shall give thee the desires of thine heart."],["1 Corinthians 13:13","And now abideth faith, hope, charity, these three; but the greatest of these is charity."],["Ephesians 2:8","For by grace are ye saved through faith; and that not of yourselves: it is the gift of God:"],["Psalm 121:1-2","I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the LORD, which made heaven and earth."],["Matthew 6:33","But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you."],["2 Timothy 1:7","For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind."],["Psalm 27:1","The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?"],["Isaiah 40:31","But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint."],["John 14:27","Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid."],["Romans 15:13","Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost."],["Psalm 34:8","O taste and see that the LORD is good: blessed is the man that trusteth in him."],["Matthew 19:14","But Jesus said, Suffer little children, and forbid them not, to come unto me: for of such is the kingdom of heaven."],["Proverbs 22:6","Train up a child in the way he should go: and when he is old, he will not depart from it."],["Psalm 127:3","Lo, children are an heritage of the LORD: and the fruit of the womb is his reward."],["Zephaniah 3:17","The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing."],["Colossians 3:23","And whatsoever ye do, do it heartily, as to the Lord, and not unto men;"],["Philippians 4:6-7","Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus."],["Psalm 139:14","I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well."],["1 Peter 5:7","Casting all your care upon him; for he careth for you."],["Numbers 6:24-26","The LORD bless thee, and keep thee: The LORD make his face shine upon thee, and be gracious unto thee: The LORD lift up his countenance upon thee, and give thee peace."],["Deuteronomy 31:6","Be strong and of a good courage, fear not, nor be afraid of them: for the LORD thy God, he it is that doth go with thee; he will not fail thee, nor forsake thee."],["1 John 4:19","We love him, because he first loved us."],["Hebrews 13:8","Jesus Christ the same yesterday, and to day, and for ever."],["James 1:5","If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him."],["Psalm 119:105","Thy word is a lamp unto my feet, and a light unto my path."],["Matthew 5:16","Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven."],["Isaiah 26:3","Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee."]];
+    function showVerse() {
+      const [y, m, d] = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Adelaide' }).split('-').map(Number);
+      const day = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+      const v = VERSES[day % VERSES.length];
+      $('verse-text').textContent = '“' + v[1] + '”';
+      $('verse-ref').textContent = v[0] + ' (KJV)';
+    }
+    showVerse();
 
     // The greeting. Hover a letter and a tiny child peeks over the top of it, or round its side.
     const SKIN = ['#F6D0B5', '#E0A97F', '#B9794F', '#8D5524', '#F1C9A5'];

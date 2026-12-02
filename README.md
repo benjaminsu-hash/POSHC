@@ -37,6 +37,8 @@ The admin page has an **Edit website** tab: the real Cedar College or Vacation C
 - Needs a production deploy to be published once so the new database tables are created.
 
 ## Enquiries admin (`/admin/`)
+The grey column on the left of the admin page ends with a **Verse of the day** (King James Version, public domain). It picks one verse a day from a list of 40 near the top of the admin script (`VERSES` in `admin/index.html`), the same one for everybody, using Adelaide's date. Add or change verses there.
+
 The Enquiries tab is switched off for now (no page links to the enquiry form), so `/admin/` shows only Acknowledgements. To bring it back, set `SHOW_ENQUIRIES = true` near the top of the script in `admin/index.html`.
 
 Enquiry form submissions are saved to a Netlify Database (Postgres) table `enquiries` by `netlify/functions/save-enquiry.mts` (schema in `netlify/database/migrations/`). The admin page reads and manages them behind a Netlify Identity login (role `admin`): change status (new/contacted/enrolled/closed), add internal notes, delete, export CSV.
