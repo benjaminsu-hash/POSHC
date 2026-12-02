@@ -26,17 +26,27 @@ Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python
 - Add the current program for each service (the Current Program row in `cedar/index.html` and `vacation-care/index.html`)
 - Have the client proof-read the Policies & Information text (drafted from the Cedar and Vac Care family handbook PDFs)
 
+## Editing the website text (`/admin/` → Edit website)
+The admin page has an **Edit website** tab: the real Cedar College or Vacation Care page, where the text of every section can be edited in place (Enrolment, each Policies & Information section, each Welcome Guide section, each Spike section and Current Program). Each section has its own **Save this section** bar, and **Save all changes** sits at the top. Saved text goes live straight away (no deploy needed). Every save is also kept in the database (`content_versions`), but there is no History button for now. **Back to original** removes the edit and shows the text from the site files again.
+- Under each section the editor shows "Last edited by <name> on <date>" (the name and email of whoever saved it are stored with the edit).
+- Edits are stored in the database (`content_sections`, `content_versions`), not in the site files. The page fetches them from `/api/content` (cached on Netlify's CDN for a few minutes, cleared on every save) and swaps them in over the original text (`portal.js`). If that request fails, visitors see the original text.
+- Policies, Welcome Guide and Spike text is shared by both services (edit once); parts marked for one service only (for example the Cedar College address) are edited while viewing that service. Enrolment and Current Program are separate for each service.
+- Only plain page content is kept (headings, paragraphs, lists, links, tables, pictures). Anything else is removed when saving (`netlify/lib/content.mts`).
+- Clicking a button on the edit page opens a small box with two lines, the button text and the link address (a plain link only shows the address) (for example the enrolment form download, Open Spike and the map buttons). The page has no upload button for now. The upload backend is built and ready (`/api/admin/upload`, stored in Netlify Blobs and served from `/uploads/...`) if a button is wanted later.
+- The Parent Acknowledgement form and the printed copy are not editable here, because they are what parents agree to.
+- Needs a production deploy to be published once so the new database tables are created.
+
 ## Enquiries admin (`/admin/`)
 The Enquiries tab is switched off for now (no page links to the enquiry form), so `/admin/` shows only Acknowledgements. To bring it back, set `SHOW_ENQUIRIES = true` near the top of the script in `admin/index.html`.
 
 Enquiry form submissions are saved to a Netlify Database (Postgres) table `enquiries` by `netlify/functions/save-enquiry.mts` (schema in `netlify/database/migrations/`). The admin page reads and manages them behind a Netlify Identity login (role `admin`): change status (new/contacted/enrolled/closed), add internal notes, delete, export CSV.
 
-Enquiries older than 12 months are deleted automatically on the 1st of each month (`purge-old-enquiries.mts`, change `RETENTION_MONTHS` to adjust).
+Enquiries and Parent Acknowledgements older than 12 months are deleted automatically on the 1st of each month (`purge-old-records.mts`, change `RETENTION_MONTHS` to adjust). Export a CSV from the admin page first if a copy is needed. Families will need to complete the acknowledgement again once theirs has been deleted.
 
 One-time Netlify setup (dashboard only, after this is merged and deployed):
 1. **Forms → Enable form detection**, then redeploy.
 2. **Project configuration → Identity → Enable Identity**, set registration to **Invite only**.
-3. **Identity → Users → Invite users** (client's email). The emailed link opens a "Choose a password" page on `/admin/` (the site root forwards invite and reset links there; the browser code is `admin/identity.js`, a bundle of `@netlify/identity`). After they set a password, edit the user in Identity and add the role `admin` (it is never granted automatically). Until then they see "hasn't been given admin access yet". "Forgot your password?" on the login page sends a reset link that uses the same page.
+3. **Identity → Users → Invite users** (each admin's email). The emailed link opens an account setup page on `/admin/` asking for full name, email address, password and the password again. After that they log in with their email address and password. (The site root forwards invite and reset links there; the browser code is `admin/identity.js`, a bundle of `@netlify/identity`.) After they set a password, edit the user in Identity and add the role `admin` (it is never granted automatically). Until then they see "hasn't been given admin access yet". "Forgot your password?" on the login page sends a reset link that uses the same page.
 4. **Forms → Notifications → Add notification → Email** to `poshc@futures.family`, so each acknowledgement (and enquiry) is also emailed. Do this for the `acknowledgement` form at least.
 
 5. **Emailed copy of the Parent Acknowledgement (not switched on yet).** Right now, after submitting, parents see an on-screen copy with a "Save or print your copy" button. The code to also email them is ready but dormant: it needs an `email` field added back to the form (`acknowledgement/content.html` and `__forms.html`) and the setup below. A copy would be sent from the poshc@futures.family mailbox by a small Google Apps Script (`google-apps-script/ack-mailer.gs`). One-time setup, signed in to Google as poshc@futures.family:

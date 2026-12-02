@@ -56,6 +56,40 @@
     .linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
     .login-box h2 { margin: 0 0 8px; }
     .error { background: var(--salmon); padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; }
+    /* Edit website */
+        .edit-bar { position: sticky; top: var(--site-header-h, 64px); z-index: 9; background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 10px 12px; margin: 16px 0 10px; display: grid; gap: 8px; }
+    .edit-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .edit-bar select { font: inherit; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
+    .viewing { font-weight: 700; }
+    #preview-link { color: #fff; border: 2px solid #fff; background: transparent; font-size: .95rem; padding: 9px 16px; min-height: 40px; display: inline-flex; align-items: center; }
+    #preview-link:hover { background: #fff; color: var(--ink); }
+    #site-pick { background: transparent; color: var(--green); border: 2px solid var(--green); }
+    #site-pick:hover { background: var(--green); color: var(--ink); }
+    #site-pick, #save-all { width: 170px; font-size: .95rem; padding: 9px 12px; line-height: 1.2; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+    .fmt { font: inherit; font-weight: 700; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
+    .fmt:hover { background: var(--green); }
+    .edit-hint { margin: 0; font-size: .85rem; }
+    .edit-bar .edit-row { align-items: flex-start; }
+    .view-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 40px; }
+    .pub { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    #edit-status { font-weight: 700; font-size: .8rem; text-align: center; }
+    /* The website view is almost the full width of the screen, not squeezed into the page column */
+    #edit-view { width: calc(100vw - 60px); margin-left: calc(50% - 50vw + 30px); }
+    @media (max-width: 700px) { #edit-view { width: 100%; margin-left: 0; } }
+    #edit-frame { width: 100%; height: calc(100vh - 172px); min-height: 520px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; }
+    body.auth-view main > .section {
+      background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), url('/images/banner.jpg') center / cover no-repeat;
+      min-height: calc(100vh - var(--site-header-h, 64px)); padding: 28px 0;
+    }
+    body.auth-view main > .section > .container { background: #fff; border-radius: 20px; padding: 26px 24px 30px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+    @media (min-width: 700px) {
+      body.auth-view main > .section { display: flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; }
+      body.auth-view main > .section > .container { width: min(520px, 100% - 32px); margin: 0; padding: 34px 36px 38px; }
+      body.auth-view .dash-title, body.auth-view .login-box h2, body.auth-view .login-box .section-intro, body.auth-view .forgot, body.auth-view #setup-done { text-align: center; }
+      body.auth-view .login-box { max-width: none; margin: 0 auto; }
+      body.auth-view .login-box .btn-lg { display: block; margin-left: auto; margin-right: auto; }
+    }
+    #setup-title:empty { display: none; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -76,10 +110,10 @@
 
         <!-- Login -->
         <div id="login-view" class="login-box" hidden>
-          <p class="section-intro">Log in to view enquiries submitted through the website.</p>
+          <p class="section-intro">Log in with your email address and password.</p>
           <div class="error" id="login-error" role="alert" hidden></div>
           <form id="login-form" class="enquiry-form">
-            <div class="field"><label for="email">Email</label>
+            <div class="field"><label for="email">Email address</label>
               <input id="email" type="email" required autocomplete="username"></div>
             <div class="field"><label for="password">Password</label>
               <input id="password" type="password" required autocomplete="current-password"></div>
@@ -90,15 +124,19 @@
 
         <!-- Set your password (opened from the Netlify invite or password reset email) -->
         <div id="setup-view" class="login-box" hidden>
-          <h2 id="setup-title">Choose a password</h2>
-          <p class="section-intro" id="setup-intro">Choose a password to finish setting up your account.</p>
+          <h2 id="setup-title"></h2>
+          <p class="section-intro" id="setup-intro">Fill in your details to finish setting up your account. Next time, you will log in with your email address and this password.</p>
           <div class="error" id="setup-error" role="alert" hidden></div>
           <form id="setup-form" class="enquiry-form">
-            <div class="field"><label for="new-password">New password (at least 8 characters)</label>
+            <div class="field" id="setup-name-field"><label for="setup-name">Full name</label>
+              <input id="setup-name" type="text" required maxlength="100" autocomplete="name"></div>
+            <div class="field" id="setup-email-field"><label for="setup-email">Email address (the one this invitation was sent to)</label>
+              <input id="setup-email" type="email" required maxlength="320" autocomplete="email"></div>
+            <div class="field"><label for="new-password">Password (at least 8 characters)</label>
               <input id="new-password" type="password" required minlength="8" autocomplete="new-password"></div>
-            <div class="field"><label for="new-password2">Type it again</label>
+            <div class="field"><label for="new-password2">Retype your password</label>
               <input id="new-password2" type="password" required minlength="8" autocomplete="new-password"></div>
-            <button class="btn btn-primary btn-lg" type="submit" id="setup-submit">Set password</button>
+            <button class="btn btn-primary btn-lg" type="submit" id="setup-submit">Create account</button>
           </form>
           <p id="setup-done" class="section-intro" hidden></p>
         </div>
@@ -108,6 +146,7 @@
           <div class="admin-tabs" role="tablist" aria-label="Records">
             <button type="button" role="tab" id="tab-enq" aria-selected="true">Enquiries</button>
             <button type="button" role="tab" id="tab-ack" aria-selected="false">Acknowledgements</button>
+            <button type="button" role="tab" id="tab-edit" aria-selected="false">Edit website</button>
           </div>
           <div class="admin-bar">
             <input type="search" id="search" placeholder="Search name, email, child…" aria-label="Search enquiries">
@@ -130,6 +169,26 @@
           </div>
           <div class="enquiry-list" id="enquiries"></div>
           <div class="enquiry-list" id="acks" hidden></div>
+          <div id="edit-view" hidden>
+            <div class="edit-bar">
+              <div class="edit-row">
+                <div class="view-line">
+                  <span class="viewing">You are now viewing the</span>
+                  <button type="button" class="btn btn-dark btn-sm" id="site-pick" title="Click to switch to the other page">Cedar College &#8645;</button>
+                  <span class="viewing">page.</span>
+                  <a class="btn btn-outline btn-sm" id="preview-link" href="/cedar/?preview=1" target="_blank" title="Open the page the way visitors see it, in a new tab">Preview &#8599;</a>
+                </div>
+                <div class="pub">
+                  <button type="button" class="btn btn-primary btn-sm" id="save-all" disabled>Publish</button>
+                  <span id="edit-status">No unpublished changes</span>
+                </div>
+              </div>
+              <p class="edit-hint">Click any text to edit it. Click a button to change its text and where it goes. Highlight words to format them. Press Publish to make your changes live, then use Preview to see the page the way visitors do.</p>
+            </div>
+            <p id="edit-loading" class="section-intro">Loading the website…</p>
+            <iframe id="edit-frame" title="The website, ready to edit"></iframe>
+          </div>
+
         </div>
 
         <p id="status" class="section-intro">Loading…</p>
@@ -158,11 +217,19 @@
     const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
     function show(view) {
+      document.body.classList.toggle('auth-view', view === 'login' || view === 'setup');
       $('login-view').hidden = view !== 'login';
       $('setup-view').hidden = view !== 'setup';
       $('list-view').hidden = view !== 'list';
       $('logout').hidden = view !== 'list';
       $('status').hidden = view !== 'status';
+    }
+
+    // "Hello <first name>": the name set on the account, or the start of the email address if no name is set
+    function greet(me) {
+      let name = String(me.name || '').trim().split(/\s+/)[0];
+      if (!name) name = String(me.email || '').split('@')[0].replace(/[._-]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
+      document.querySelector('.dash-title').textContent = name ? 'Hello ' + name : 'Hello';
     }
 
     async function load() {
@@ -179,6 +246,8 @@
       all = (await res.json()).enquiries;
       acks = (await res2.json()).acknowledgements;
       render(); show('list');
+      if (window.openEditorFromHash) window.openEditorFromHash();
+      fetch('/api/admin/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(m => { if (m) greet(m); }).catch(() => {});
     }
 
     async function api(id, method, body) {
@@ -191,12 +260,17 @@
 
     function setTab(t) {
       tab = t;
+      const editing = t === 'edit';
       $('tab-enq').setAttribute('aria-selected', String(t === 'enq'));
       $('tab-ack').setAttribute('aria-selected', String(t === 'ack'));
-      $('status-filter').hidden = t === 'ack';
-      $('enquiries').hidden = t === 'ack';
+      $('tab-edit').setAttribute('aria-selected', String(editing));
+      document.querySelector('.admin-bar').hidden = editing;
+      $('status-filter').hidden = t !== 'enq';
+      $('enquiries').hidden = t !== 'enq';
       $('acks').hidden = t !== 'ack';
+      $('edit-view').hidden = !editing;
       $('search').placeholder = t === 'ack' ? 'Search family, parent or child name…' : 'Search name, email, child…';
+      if (editing) { if (!frame.src) loadFrame(); return; }
       render();
     }
 
@@ -279,6 +353,7 @@
     }
 
     function render() {
+      if (tab === 'edit') return;
       if (tab === 'ack') return renderAcks();
       const q = $('search').value.trim().toLowerCase();
       const st = $('status-filter').value;
@@ -375,18 +450,308 @@
       all = []; acks = []; show('login');
     });
     $('refresh').addEventListener('click', load);
+    // ---------------------------------------------------------------- Edit website
+    // The real site is shown in a frame. Its text sections become editable; each has its own Save bar,
+    // and "Save all changes" at the top saves everything that was changed. Saved text goes live straight away.
+    // The tool bar stays on screen, just under the black site header, while the page is scrolled
+    const setHeaderH = () => document.documentElement.style.setProperty('--site-header-h', (document.querySelector('.site-header')?.offsetHeight || 64) + 'px');
+    setHeaderH(); window.addEventListener('resize', setHeaderH);
+    const frame = $('edit-frame');
+    let svc = 'cedar';
+    let sections = [];          // { el, key, label, bar, status, saveBtn, orig, dirty }
+    const dirtyCount = () => sections.filter(s => s.dirty).length;
+    const SITE = { cedar: '/cedar/', vacation: '/vacation-care/' };
+
+    function updateEditStatus() {
+      const n = dirtyCount();
+      $('edit-status').textContent = n ? `${n} section${n > 1 ? 's' : ''} changed, not published yet` : 'No unpublished changes';
+      $('save-all').disabled = !n;
+    }
+    function snapshot(el) { return el.innerHTML; }
+
+    async function putSection(s) {
+      s.status.textContent = 'Saving…';
+      const res = await fetch('/api/admin/content?key=' + encodeURIComponent(s.key), {
+        method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ html: s.el.innerHTML }),
+      });
+      if (res.ok) { try { const o = await res.clone().json(); editedMeta[s.key] = o; showMeta(s, o); } catch { /* keep the old line */ } s.orig = snapshot(s.el); s.dirty = false; s.bar.classList.remove('dirty'); s.status.textContent = 'Saved ✓ It is live now'; updateEditStatus(); setTimeout(() => { if (!s.dirty) s.bar.hidden = true; }, 2500); return true; }
+      let msg = 'Could not save'; try { msg = (await res.json()).error || msg; } catch {}
+      s.status.textContent = msg; return false;
+    }
+    async function saveAll() {
+      const todo = sections.filter(s => s.dirty);
+      $('save-all').disabled = true;
+      let failed = 0;
+      for (const s of todo) if (!(await putSection(s))) failed++;
+      $('edit-status').textContent = failed ? `${failed} section${failed > 1 ? 's' : ''} could not be published. See the red messages.` : 'Published ✓ Your changes are live';
+      if (failed) $('save-all').disabled = false;
+    }
+
+    // "Last edited by <name> on <date>" under each section
+    let editedMeta = {};
+    function showMeta(s, m) {
+      if (!m) { s.metaLine.textContent = 'Not edited yet. Showing the original text.'; return; }
+      const who = m.updatedByName || m.updatedBy || 'someone';
+      const when = new Date(m.updatedAt).toLocaleString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+      s.metaLine.textContent = 'Last edited by ' + who + ' on ' + when;
+    }
+
+    async function startEditing() {
+      try {
+        const r = await fetch('/api/admin/content', { credentials: 'same-origin' });
+        editedMeta = {};
+        if (r.ok) for (const m of (await r.json()).meta || []) editedMeta[m.key] = m;
+      } catch { editedMeta = {}; }
+      const win = frame.contentWindow, doc = frame.contentDocument;
+      sections = [];
+      const style = doc.createElement('style');
+      style.textContent = `
+        .edit-target { outline: none; border-radius: 0 !important; min-height: 36px; cursor: text; }
+        .edit-target:hover, .edit-target:focus { outline: 2px dashed #FF8A70; outline-offset: 0; }
+        .edit-ui { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 36px; padding: 10px 12px; background: #111; color: #fff; border-radius: 12px; font: 600 13px/1.3 Inter, system-ui, sans-serif; }
+        .edit-ui.dirty { background: #b3261e; }
+        .edit-ui[hidden] { display: none !important; }
+        .edit-meta { margin: 10px 0 18px; font: 600 12px/1.3 Inter, system-ui, sans-serif; color: #6b6b6b; }
+        .edit-ui b { margin-right: auto; }
+        .edit-ui button { font: inherit; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 2px solid #fff; background: transparent; color: #fff; cursor: pointer; }
+        .edit-ui button.go { background: #BEDD96; border-color: #BEDD96; color: #111; }
+        .edit-ui .st { font-weight: 600; opacity: .9; }
+        .ack-banner, .ack-cta { display: none !important; }
+      `;
+      doc.head.append(style);
+      doc.addEventListener('click', (e) => { if (e.target.closest('.edit-target a')) e.preventDefault(); }, true);
+
+      // Click a link or button to change where it goes
+      const lstyle = doc.createElement('style');
+      lstyle.textContent = `
+        .link-pop { position: fixed; z-index: 99999; display: none; flex-direction: column; gap: 8px; padding: 12px; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.08); font: 600 13px/1.3 Inter, system-ui, sans-serif; color: #111; }
+        .link-pop .row { display: flex; align-items: center; gap: 10px; }
+        .link-pop .row span { width: 96px; flex: none; }
+        .link-pop .btns { display: flex; align-items: center; gap: 8px; }
+        .link-pop input { font: inherit; font-weight: 500; width: min(360px, 60vw); padding: 7px 10px; border: 2px solid #111; border-radius: 8px; }
+        .link-pop button { font: inherit; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 2px solid #111; background: #BEDD96; color: #111; cursor: pointer; }
+        .link-pop .x { background: #fff; }
+        .link-pop .msg { color: #b3261e; }
+        .edit-target a { cursor: pointer; }
+      `;
+      doc.head.append(lstyle);
+      const pop = doc.createElement('div'); pop.className = 'link-pop'; pop.contentEditable = 'false';
+      const mkRow = (label, placeholder) => {
+        const row = doc.createElement('label'); row.className = 'row';
+        const t = doc.createElement('span'); t.textContent = label;
+        const i = doc.createElement('input'); i.type = 'text'; i.placeholder = placeholder;
+        row.append(t, i); return { row, input: i };
+      };
+      const textRow = mkRow('Button text', 'What the button says'), linkRow = mkRow('Link address', 'https://…');
+      const inp = linkRow.input, txt = textRow.input;
+      const btnRow = doc.createElement('div'); btnRow.className = 'btns';
+      const apply = doc.createElement('button'); apply.type = 'button'; apply.textContent = 'Apply';
+      const cancel = doc.createElement('button'); cancel.type = 'button'; cancel.className = 'x'; cancel.textContent = 'Cancel';
+      const lmsg = doc.createElement('span'); lmsg.className = 'msg';
+      btnRow.append(apply, cancel, lmsg);
+      pop.append(textRow.row, linkRow.row, btnRow); doc.body.append(pop);
+      let activeLink = null;
+      const placePop = () => {
+        if (!activeLink || !doc.contains(activeLink)) { pop.style.display = 'none'; return; }
+        const r = activeLink.getBoundingClientRect();
+        pop.style.display = 'flex';
+        const w = pop.offsetWidth, h = pop.offsetHeight;
+        let top = r.bottom + 8; if (top + h > win.innerHeight - 6) top = Math.max(6, r.top - h - 8);
+        const left = Math.max(6, Math.min(r.left, win.innerWidth - w - 6));
+        pop.style.top = top + 'px'; pop.style.left = left + 'px';
+      };
+      const closePop = () => { activeLink = null; pop.style.display = 'none'; lmsg.textContent = ''; };
+      doc.addEventListener('click', (e) => {
+        if (pop.contains(e.target)) return;
+        const a = e.target.closest && e.target.closest('.edit-target a');
+        if (a) {
+          activeLink = a; inp.value = a.getAttribute('href') || '';
+          const isButton = a.classList.contains('btn');
+          textRow.row.style.display = isButton ? 'flex' : 'none';   // plain links are edited in the text itself
+          txt.value = isButton ? a.textContent.trim() : '';
+          lmsg.textContent = ''; placePop(); (isButton ? txt : inp).focus(); (isButton ? txt : inp).select(); return;
+        }
+        closePop();
+      }, true);
+      const doApply = () => {
+        const a = activeLink; if (!a) return;
+        const isButton = a.classList.contains('btn');
+        const label = txt.value.trim().replace(/\s+/g, ' ');
+        if (isButton && (!label || label.length > 80)) { lmsg.textContent = 'Please type the button text (up to 80 letters).'; return; }
+        const url = inp.value.trim();
+        if (!/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(url)) { lmsg.textContent = 'The link should start with https://, mailto: or tel:'; return; }
+        a.setAttribute('href', url);
+        if (/^https?:\/\//i.test(url)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
+        if (isButton) a.textContent = label;
+        const target = a.closest('.edit-target'); if (target) target.dispatchEvent(new Event('input', { bubbles: true }));
+        closePop();
+      };
+      apply.addEventListener('click', doApply);
+      cancel.addEventListener('click', closePop);
+      for (const box of [txt, inp]) box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doApply(); } if (e.key === 'Escape') closePop(); });
+      win.addEventListener('scroll', placePop, { passive: true });
+
+      // Thin floating bar that appears over highlighted text (icons only)
+      const ICON = {
+        h: '<svg viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M6 12h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+        b: '<svg viewBox="0 0 24 24"><path d="M7 5h6a3.5 3.5 0 010 7H7zM7 12h7a3.5 3.5 0 010 7H7z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+        i: '<svg viewBox="0 0 24 24"><path d="M14 5h-4M14 19h-4M13 5l-2 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+        link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+        quote: '<svg viewBox="0 0 24 24"><path d="M5 17c0-4 1-7 4-9M13 17c0-4 1-7 4-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+        ul: '<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.4" fill="currentColor"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/><circle cx="4.5" cy="18" r="1.4" fill="currentColor"/></svg>',
+        ol: '<svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><text x="2" y="8" font-size="7" font-weight="700" fill="currentColor">1</text><text x="2" y="14" font-size="7" font-weight="700" fill="currentColor">2</text><text x="2" y="20" font-size="7" font-weight="700" fill="currentColor">3</text></svg>',
+        s: '<svg viewBox="0 0 24 24"><path d="M5 12h14M16.5 7.5A4.5 3.5 0 0012 5c-2.6 0-4.5 1.3-4.5 3.2 0 4 9 2.3 9 6.6 0 2-2 3.2-4.5 3.2a5 3.8 0 01-4.6-2.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+        clear: '<svg viewBox="0 0 24 24"><path d="M5 5h10M10 5l-2 10M4 19l16-14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+      };
+      const fstyle = doc.createElement('style');
+      fstyle.textContent = `
+        .fmt-bar { position: fixed; z-index: 99999; display: none; align-items: center; gap: 2px; padding: 4px; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.08); }
+        .fmt-bar button { all: unset; box-sizing: border-box; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 7px; cursor: pointer; color: #111; }
+        .fmt-bar button:hover { background: #eee; }
+        .fmt-bar button.on { background: #ddd; }
+        .fmt-bar svg { width: 18px; height: 18px; }
+        .fmt-bar i.sep { width: 1px; height: 20px; background: #ddd; margin: 0 3px; }
+      `;
+      doc.head.append(fstyle);
+      const fbar = doc.createElement('div'); fbar.className = 'fmt-bar'; fbar.contentEditable = 'false';
+      const tools = [
+        ['h', 'Heading', () => doc.execCommand('formatBlock', false, /^h[1-6]$/i.test(String(doc.queryCommandValue('formatBlock'))) ? 'p' : 'h3'), () => /^h[1-6]$/i.test(String(doc.queryCommandValue('formatBlock')))],
+        'sep',
+        ['b', 'Bold', () => doc.execCommand('bold'), () => doc.queryCommandState('bold')],
+        ['i', 'Italic', () => doc.execCommand('italic'), () => doc.queryCommandState('italic')],
+        ['s', 'Strikethrough', () => doc.execCommand('strikeThrough'), () => doc.queryCommandState('strikeThrough')],
+        'sep',
+        ['link', 'Link', () => {
+          const url = prompt('Link address (for example https://example.com, mailto:name@example.com or tel:0420244150).\nLeave it empty to remove the link:');
+          if (url === null) return;
+          if (!url.trim()) { doc.execCommand('unlink'); return; }
+          if (!/^(https?:\/\/|mailto:|tel:|\/)/i.test(url.trim())) { alert('The link should start with https://, mailto: or tel:'); return; }
+          doc.execCommand('createLink', false, url.trim());
+        }, () => { const n = doc.getSelection().anchorNode; return !!(n && (n.nodeType === 1 ? n : n.parentElement).closest('a')); }],
+        ['quote', 'Quote', () => doc.execCommand('formatBlock', false, String(doc.queryCommandValue('formatBlock')).toLowerCase() === 'blockquote' ? 'p' : 'blockquote'), () => String(doc.queryCommandValue('formatBlock')).toLowerCase() === 'blockquote'],
+        'sep',
+        ['ul', 'Bullet list', () => doc.execCommand('insertUnorderedList'), () => doc.queryCommandState('insertUnorderedList')],
+        ['ol', 'Numbered list', () => doc.execCommand('insertOrderedList'), () => doc.queryCommandState('insertOrderedList')],
+        'sep',
+        ['clear', 'Clear formatting', () => doc.execCommand('removeFormat'), () => false],
+      ];
+      const toggles = [];
+      for (const t of tools) {
+        if (t === 'sep') { const sp = doc.createElement('i'); sp.className = 'sep'; fbar.append(sp); continue; }
+        const btn = doc.createElement('button'); btn.type = 'button'; btn.title = t[1]; btn.setAttribute('aria-label', t[1]); btn.innerHTML = ICON[t[0]];
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        btn.addEventListener('click', () => {
+          t[2]();
+          const target = doc.activeElement && doc.activeElement.closest && doc.activeElement.closest('.edit-target');
+          if (target) target.dispatchEvent(new Event('input', { bubbles: true }));
+          place();
+        });
+        toggles.push([btn, t[3]]); fbar.append(btn);
+      }
+      doc.body.append(fbar);
+      function place() {
+        const sel = doc.getSelection();
+        const node = sel && sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+        if (!sel || sel.isCollapsed || !node || !node.closest('.edit-target')) { fbar.style.display = 'none'; return; }
+        const r = sel.getRangeAt(0).getBoundingClientRect();
+        if (!r.width && !r.height) { fbar.style.display = 'none'; return; }
+        fbar.style.display = 'flex';
+        const w = fbar.offsetWidth, h = fbar.offsetHeight;
+        let top = r.top - h - 10; if (top < 6) top = r.bottom + 10;
+        let left = r.left + r.width / 2 - w / 2; left = Math.max(6, Math.min(left, win.innerWidth - w - 6));
+        fbar.style.top = top + 'px'; fbar.style.left = left + 'px';
+        for (const [b, on] of toggles) { try { b.classList.toggle('on', !!on()); } catch { /* ignore */ } }
+      }
+      doc.addEventListener('selectionchange', place);
+      win.addEventListener('scroll', place, { passive: true });
+      win.addEventListener('resize', place);
+
+      const add = (el, key, label) => {
+        if (!el || el.hidden) return;
+        el.contentEditable = 'true'; el.spellcheck = true; el.classList.add('edit-target');
+        const bar = doc.createElement('div'); bar.className = 'edit-ui';
+        bar.contentEditable = 'false';
+        bar.hidden = true;   // shown only once a change has been made
+        const b = doc.createElement('b'); b.textContent = 'Editing: ' + label;
+        const st = doc.createElement('span'); st.className = 'st';
+        const mk = (text, cls) => { const x = doc.createElement('button'); x.type = 'button'; x.textContent = text; if (cls) x.className = cls; return x; };
+        const saveBtn = mk('Save changes', 'go'), back = mk('Back to original');
+        bar.append(b, st, saveBtn, back);
+        const metaLine = doc.createElement('div'); metaLine.className = 'edit-meta'; metaLine.contentEditable = 'false';
+        el.after(metaLine); metaLine.after(bar);
+        const s = { el, key, label, bar, status: st, saveBtn, orig: snapshot(el), dirty: false, metaLine };
+        showMeta(s, editedMeta[key]);
+        sections.push(s);
+        el.addEventListener('input', () => { s.dirty = snapshot(el) !== s.orig; bar.classList.toggle('dirty', s.dirty); st.textContent = s.dirty ? 'Not saved yet' : ''; if (s.dirty) bar.hidden = false; updateEditStatus(); });
+        saveBtn.addEventListener('click', () => putSection(s));
+        back.addEventListener('click', async () => {
+          if (!confirm(`Put “${label}” back to the original text? Your edits to it will be removed from the live site.`)) return;
+          const res = await fetch('/api/admin/content?key=' + encodeURIComponent(key), { method: 'DELETE', credentials: 'same-origin' });
+          if (res.ok) { s.dirty = false; updateEditStatus(); frame.contentWindow.location.reload(); } else st.textContent = 'Could not go back to the original';
+        });
+      };
+
+      add(doc.getElementById('enrol-body'), 'enrol:' + svc, 'Enrolment');
+      add(doc.getElementById('program-body'), 'program:' + svc, 'Current Program');
+      for (const [id, prefix] of [['handbook-body', 'handbook'], ['guide-body', 'guide'], ['spike-body', 'spike']]) {
+        add(doc.getElementById(prefix + '-intro'), prefix + ':intro', 'Introduction and buttons');
+        doc.querySelectorAll('#' + id + ' > section[id]').forEach(sec => add(sec, prefix + ':' + sec.id, sec.dataset.title || sec.id));
+      }
+      updateEditStatus();
+    }
+
+    function loadFrame() {
+      sections = []; updateEditStatus();
+      $('edit-loading').hidden = false;
+      frame.onload = () => {
+        const t0 = Date.now();
+        const wait = setInterval(() => {
+          if (frame.contentWindow && frame.contentWindow.__portalReady) { clearInterval(wait); $('edit-loading').hidden = true; startEditing(); }
+          else if (Date.now() - t0 > 20000) { clearInterval(wait); $('edit-loading').textContent = 'The page took too long to load. Press Refresh.'; }
+        }, 150);
+      };
+      frame.src = SITE[svc] + '?edit=1';
+    }
+
+    // Toolbar
+    $('save-all').addEventListener('click', saveAll);
+    const NAMES = { cedar: 'Cedar College', vacation: 'Vacation Care' };
+    $('preview-link').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.open(SITE[svc] + '?preview=1', 'poshc-preview');   // same named tab each time, so previews don't pile up
+    });
+    $('site-pick').addEventListener('click', () => {
+      if (dirtyCount() && !confirm('You have changes that are not published. Switch pages anyway and lose them?')) return;
+      svc = svc === 'cedar' ? 'vacation' : 'cedar';
+      $('site-pick').innerHTML = NAMES[svc] + ' &#8645;';
+      $('preview-link').href = SITE[svc] + '?preview=1';
+      loadFrame();
+    });
+    window.addEventListener('beforeunload', (e) => { if (dirtyCount()) { e.preventDefault(); e.returnValue = ''; } });
+
+
     if (!SHOW_ENQUIRIES) {
-      document.querySelector('.admin-tabs').hidden = true;
-      document.querySelector('.dash-title').textContent = 'Acknowledgements';
-      document.title = 'Acknowledgements – POSHC';
+      $('tab-enq').hidden = true;
+      document.querySelector('.dash-title').textContent = 'Hello';
+      document.title = 'Admin – POSHC';
       setTab('ack');
     }
+    $('tab-edit').addEventListener('click', () => setTab('edit'));
     $('tab-enq').addEventListener('click', () => setTab('enq'));
     $('tab-ack').addEventListener('click', () => setTab('ack'));
     $('export').addEventListener('click', exportCsv);
     $('search').addEventListener('input', render);
     $('status-filter').addEventListener('change', render);
     $('service-filter').addEventListener('change', render);
+
+    // Coming back from the Preview page: open the editor on the same page again
+    window.openEditorFromHash = () => {
+      const m = /^#edit=(cedar|vacation)$/.exec(location.hash);
+      if (!m) return false;
+      svc = m[1]; $('site-pick').innerHTML = NAMES[svc] + ' &#8645;'; $('preview-link').href = SITE[svc] + '?preview=1';
+      history.replaceState(null, '', '/admin/'); setTab('edit'); return true;
+    };
 
     // Arriving from a Netlify invite or password-reset email: show the "choose a password" page
     if (/[#&](invite|recovery)_token=/.test(location.hash)) { document.querySelector('.dash-title').textContent = 'Account setup'; show('setup'); } else { load(); }
@@ -398,11 +763,14 @@
 
     // 1) Read the link from the email
     let pending = null;
+    let invitedEmail = '';
     if (/[#&](invite|recovery)_token=/.test(location.hash)) {
       try {
         pending = await handleAuthCallback();
         if (!pending || !['invite', 'recovery'].includes(pending.type)) throw new Error('unexpected');
         if (pending.type === 'recovery') {
+          $$('setup-name-field').hidden = true; $$('setup-email-field').hidden = true;
+          $$('setup-name').required = false; $$('setup-email').required = false;
           $$('setup-title').textContent = 'Reset your password';
           $$('setup-intro').textContent = 'Choose a new password for your account.';
           $$('setup-submit').textContent = 'Save new password';
@@ -419,11 +787,21 @@
       ev.preventDefault();
       setupError('');
       const pw = $$('new-password').value;
+      const typedEmail = $$('setup-email').value.trim();
+      if (pending.type === 'invite') {
+        if (!$$('setup-name').value.trim()) { setupError('Please type your full name.'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typedEmail)) { setupError('Please type your email address.'); return; }
+      }
       if (pw !== $$('new-password2').value) { setupError('The two passwords don’t match.'); return; }
       if (pw.length < 8) { setupError('Please use at least 8 characters.'); return; }
       const btn = $$('setup-submit'); btn.disabled = true;
       try {
-        if (pending.type === 'invite') await acceptInvite(pending.token, pw);
+        if (pending.type === 'invite') {
+          const account = await acceptInvite(pending.token, pw);
+          invitedEmail = account && account.email ? String(account.email) : '';
+          const nm = $$('setup-name').value.trim();
+          if (nm) { try { await updateUser({ data: { full_name: nm } }); } catch { /* the greeting falls back to the email */ } }
+        }
         else await updateUser({ password: pw });
       } catch {
         btn.disabled = false;
@@ -431,6 +809,13 @@
         return;
       }
       history.replaceState(null, '', '/admin/');
+      if (pending.type === 'invite' && invitedEmail && invitedEmail.toLowerCase() !== typedEmail.toLowerCase()) {
+        $$('setup-form').hidden = true;
+        $$('setup-title').textContent = 'Password saved';
+        const note = $$('setup-done'); note.hidden = false;
+        note.textContent = 'Your account is ready, but the email you typed is not the one this invitation was sent to. To log in, use ' + invitedEmail + ' and the password you just chose.';
+        return;
+      }
       const res = await fetch('/api/admin/enquiries', { credentials: 'same-origin' });
       if (res.ok) { window.load(); return; }
       // Password is saved, but the account has not been given the admin role yet
@@ -439,7 +824,7 @@
       const done = $$('setup-done');
       done.hidden = false;
       done.textContent = res.status === 403
-        ? 'Your account is ready, but it hasn’t been given admin access yet. Please ask the site owner to turn on admin access for you, then come back to this page and log in.'
+        ? 'Your account is ready, but it hasn’t been given admin access yet. Please ask the site owner to turn on admin access for you, then come back to this page and log in with your email address and password.'
         : 'Your password is saved. You can now log in on this page.';
     });
 

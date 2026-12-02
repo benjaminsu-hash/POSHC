@@ -6,6 +6,26 @@
 
   const service = document.body.dataset.service;          // "cedar" or "vacation"
 
+  // Opened from the admin page's Preview button: show a bar with a way straight back to editing
+  if (/[?&]preview=1/.test(location.search)) {
+    const bar = document.createElement('div');
+    bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Preview');
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:8px 16px;background:#111;color:#fff;font:600 14px/1.3 Inter,system-ui,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.3)';
+    const msg = document.createElement('span'); msg.textContent = 'Preview: this is how visitors see this page.';
+    const back = document.createElement('button'); back.type = 'button'; back.textContent = '\u2190 Back to editing';
+    back.style.cssText = 'font:inherit;font-weight:700;padding:7px 16px;border-radius:999px;border:2px solid #BEDD96;background:#BEDD96;color:#111;cursor:pointer';
+    back.addEventListener('click', () => {
+      // Opened from the admin page: close this tab, which returns to the editor with nothing lost
+      if (window.opener && !window.opener.closed) { try { window.opener.focus(); } catch (e) { /* ignore */ } window.close(); }
+      // If the browser did not close it, go to the editor in this tab
+      setTimeout(() => { location.href = '/admin/#edit=' + service; }, 250);
+    });
+    bar.append(msg, back);
+    document.body.prepend(bar);
+    document.body.style.paddingTop = '52px';
+    const shift = document.createElement('style'); shift.textContent = '.site-header--float { top: 52px !important; }'; document.head.append(shift);   // keep the logo and back button below the bar
+  }
+
   // Desktop layout: a list of sections on the left and the chosen section on the right.
   // Phones keep the expandable rows.
   const desktop = window.matchMedia('(min-width: 900px)');
@@ -122,6 +142,9 @@
 
   const key = service === 'cedar' ? 'cedar' : 'vac';       // matches data-s="cedar" / data-s="vac"
 
+  // Sections edited from the admin page replace the original text. If this can't be fetched the original text shows.
+  const saved = fetch('/api/content' + (/[?&]edit=1/.test(location.search) ? '?t=' + Date.now() : '')).then((r) => (r.ok ? r.json() : null)).then((d) => (d && d.sections) || {}).catch(() => ({}));
+
   async function load(id, url) {
     const el = document.getElementById(id);
     if (!el) return;                       // this portal doesn't have that tab
@@ -129,6 +152,24 @@
       const res = await fetch(url);
       if (!res.ok) throw new Error(res.status);
       el.innerHTML = await res.text();
+      const prefix = { 'handbook-body': 'handbook', 'spike-body': 'spike', 'guide-body': 'guide' }[id];
+      if (prefix) {
+        const edits = await saved;
+        // Anything above the first section (the intro text and, for Spike, the Open Spike button) becomes one editable block
+        const lead = [];
+        for (const n of [...el.children]) { if (n.tagName === 'SECTION') break; lead.push(n); }
+        if (lead.length) {
+          const intro = document.createElement('div');
+          intro.className = 'frag-intro'; intro.id = prefix + '-intro';
+          el.insertBefore(intro, lead[0]);
+          lead.forEach((n) => intro.append(n));
+          if (typeof edits[prefix + ':intro'] === 'string') intro.innerHTML = edits[prefix + ':intro'];
+        }
+        el.querySelectorAll(':scope > section[id]').forEach((sec) => {
+          const html = edits[prefix + ':' + sec.id];
+          if (typeof html === 'string') sec.innerHTML = html;
+        });
+      }
     } catch {
       el.innerHTML = '<p>Sorry, this section could not be loaded. Please refresh the page or contact us on <a href="tel:0420244150">0420 244 150</a>.</p>';
       return;
@@ -137,6 +178,13 @@
       if (!n.dataset.s.split(' ').includes(key)) n.hidden = true;
     });
   }
+
+  saved.then((edits) => {
+    [['enrol-body', 'enrol:' + service], ['program-body', 'program:' + service]].forEach(([id, k]) => {
+      const el = document.getElementById(id);
+      if (el && typeof edits[k] === 'string') el.innerHTML = edits[k];
+    });
+  });
 
   await Promise.all([
     load('handbook-body', '/handbook/content.html'),
@@ -462,6 +510,8 @@
     }
   }
 
+  await saved;
+  window.__portalReady = true;   // the admin editor waits for this
   ready = true;
   requestAnimationFrame(updateSpy);
 })();
