@@ -57,7 +57,7 @@
     .login-box h2 { margin: 0 0 8px; }
     .error { background: var(--salmon); padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; }
     /* Edit website */
-    .edit-bar { position: sticky; top: 0; z-index: 5; background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 10px 12px; margin: 16px 0 10px; display: grid; gap: 8px; }
+    .edit-bar { position: sticky; top: var(--site-header-h, 64px); z-index: 9; background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 10px 12px; margin: 16px 0 10px; display: grid; gap: 8px; }
     .edit-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .edit-bar select { font: inherit; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
     .viewing { font-weight: 700; }
@@ -65,7 +65,7 @@
     .fmt:hover { background: var(--green); }
     .edit-hint { margin: 0; font-size: .85rem; }
     #edit-status { font-weight: 700; font-size: .9rem; margin-left: auto; }
-    #edit-frame { width: 100%; height: calc(100vh - 210px); min-height: 520px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; }
+    #edit-frame { width: 100%; height: calc(100vh - 200px); min-height: 520px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; }
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 50; display: grid; place-items: center; padding: 16px; }
     .modal-box { background: #fff; border-radius: 20px; padding: 22px; width: min(640px, 100%); max-height: 80vh; overflow: auto; }
     .modal-box h2 { margin: 0 0 12px; font-size: 1.4rem; }
@@ -152,13 +152,11 @@
                 <span class="viewing">You are now viewing the</span>
                 <button type="button" class="btn btn-dark btn-sm" id="site-pick" title="Click to switch to the other page">Cedar College &#8645;</button>
                 <span class="viewing">page.</span>
-              </div>
-              <div class="edit-row">
-                <button type="button" class="btn btn-primary btn-sm" id="save-all" disabled>Save all changes</button>
+                <button type="button" class="btn btn-primary btn-sm" id="save-all" disabled>Publish</button>
                 <button type="button" class="btn btn-outline btn-sm" id="edit-refresh">Reload</button>
-                <span id="edit-status">No unsaved changes</span>
+                <span id="edit-status">No unpublished changes</span>
               </div>
-              <p class="edit-hint">Click any text on the page below to edit it. Highlight words to bold them, make a link and more. Then press Save. Saved changes go live straight away, and every save is kept under History so an older version can be restored.</p>
+              <p class="edit-hint">Click any text to edit it. Highlight words to format them. Press Publish to make your changes live. Every publish is kept under History.</p>
             </div>
             <p id="edit-loading" class="section-intro">Loading the website…</p>
             <iframe id="edit-frame" title="The website, ready to edit"></iframe>
@@ -425,6 +423,9 @@
     // ---------------------------------------------------------------- Edit website
     // The real site is shown in a frame. Its text sections become editable; each has its own Save bar,
     // and "Save all changes" at the top saves everything that was changed. Saved text goes live straight away.
+    // The tool bar stays on screen, just under the black site header, while the page is scrolled
+    const setHeaderH = () => document.documentElement.style.setProperty('--site-header-h', (document.querySelector('.site-header')?.offsetHeight || 64) + 'px');
+    setHeaderH(); window.addEventListener('resize', setHeaderH);
     const frame = $('edit-frame');
     let svc = 'cedar';
     let sections = [];          // { el, key, label, bar, status, saveBtn, orig, dirty }
@@ -433,18 +434,18 @@
 
     function updateEditStatus() {
       const n = dirtyCount();
-      $('edit-status').textContent = n ? `${n} section${n > 1 ? 's' : ''} changed, not saved yet` : 'No unsaved changes';
+      $('edit-status').textContent = n ? `${n} section${n > 1 ? 's' : ''} changed, not published yet` : 'No unpublished changes';
       $('save-all').disabled = !n;
     }
     function snapshot(el) { return el.innerHTML; }
 
     async function putSection(s) {
-      s.status.textContent = 'Saving…';
+      s.status.textContent = 'Publishing…';
       const res = await fetch('/api/admin/content?key=' + encodeURIComponent(s.key), {
         method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ html: s.el.innerHTML }),
       });
-      if (res.ok) { s.orig = snapshot(s.el); s.dirty = false; s.bar.classList.remove('dirty'); s.status.textContent = 'Saved ✓ It is live now'; updateEditStatus(); return true; }
+      if (res.ok) { s.orig = snapshot(s.el); s.dirty = false; s.bar.classList.remove('dirty'); s.status.textContent = 'Published ✓ It is live now'; updateEditStatus(); return true; }
       let msg = 'Could not save'; try { msg = (await res.json()).error || msg; } catch {}
       s.status.textContent = msg; return false;
     }
@@ -453,7 +454,7 @@
       $('save-all').disabled = true;
       let failed = 0;
       for (const s of todo) if (!(await putSection(s))) failed++;
-      $('edit-status').textContent = failed ? `${failed} section${failed > 1 ? 's' : ''} could not be saved. See the red messages.` : 'All changes saved ✓ They are live now';
+      $('edit-status').textContent = failed ? `${failed} section${failed > 1 ? 's' : ''} could not be published. See the red messages.` : 'Published ✓ Your changes are live';
       if (failed) $('save-all').disabled = false;
     }
 
@@ -558,12 +559,12 @@
         const b = doc.createElement('b'); b.textContent = 'Editing: ' + label;
         const st = doc.createElement('span'); st.className = 'st';
         const mk = (text, cls) => { const x = doc.createElement('button'); x.type = 'button'; x.textContent = text; if (cls) x.className = cls; return x; };
-        const saveBtn = mk('Save this section', 'go'), hist = mk('History'), back = mk('Back to original');
+        const saveBtn = mk('Publish this section', 'go'), hist = mk('History'), back = mk('Back to original');
         bar.append(b, st, saveBtn, hist, back);
         el.after(bar);
         const s = { el, key, label, bar, status: st, saveBtn, orig: snapshot(el), dirty: false };
         sections.push(s);
-        el.addEventListener('input', () => { s.dirty = snapshot(el) !== s.orig; bar.classList.toggle('dirty', s.dirty); st.textContent = s.dirty ? 'Not saved yet' : ''; updateEditStatus(); });
+        el.addEventListener('input', () => { s.dirty = snapshot(el) !== s.orig; bar.classList.toggle('dirty', s.dirty); st.textContent = s.dirty ? 'Not published yet' : ''; updateEditStatus(); });
         saveBtn.addEventListener('click', () => putSection(s));
         hist.addEventListener('click', () => openHistory(s));
         back.addEventListener('click', async () => {
@@ -598,13 +599,13 @@
     $('save-all').addEventListener('click', saveAll);
     const NAMES = { cedar: 'Cedar College', vacation: 'Vacation Care' };
     $('site-pick').addEventListener('click', () => {
-      if (dirtyCount() && !confirm('You have changes that are not saved. Switch pages anyway and lose them?')) return;
+      if (dirtyCount() && !confirm('You have changes that are not published. Switch pages anyway and lose them?')) return;
       svc = svc === 'cedar' ? 'vacation' : 'cedar';
       $('site-pick').innerHTML = NAMES[svc] + ' &#8645;';
       loadFrame();
     });
     $('edit-refresh').addEventListener('click', () => {
-      if (dirtyCount() && !confirm('You have changes that are not saved. Reload anyway and lose them?')) return;
+      if (dirtyCount() && !confirm('You have changes that are not published. Reload anyway and lose them?')) return;
       loadFrame();
     });
     window.addEventListener('beforeunload', (e) => { if (dirtyCount()) { e.preventDefault(); e.returnValue = ''; } });
@@ -627,7 +628,7 @@
           const prev = document.createElement('div'); prev.className = 'hist-prev'; prev.textContent = v.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) + '…';
           const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-dark btn-sm'; b.textContent = 'Restore this version';
           b.addEventListener('click', () => {
-            s.el.innerHTML = v.html; s.dirty = true; s.bar.classList.add('dirty'); s.status.textContent = 'Restored. Press Save to make it live.'; updateEditStatus();
+            s.el.innerHTML = v.html; s.dirty = true; s.bar.classList.add('dirty'); s.status.textContent = 'Restored. Press Publish to make it live.'; updateEditStatus();
             $('hist').hidden = true; s.el.scrollIntoView({ block: 'center' });
           });
           row.append(prev, b);
