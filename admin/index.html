@@ -58,6 +58,26 @@
     .admin-nav button[aria-selected="true"] { font-weight: 700; background: #f1f1f1; box-shadow: inset 5px 0 0 var(--salmon); }
     .admin-nav button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
     .admin-main .admin-bar { margin-top: 0; }
+
+    /* Hover a letter of the greeting and a little child pops up behind it */
+    .side-greeting { isolation: isolate; }
+    .side-greeting .gw { display: inline-block; white-space: nowrap; }
+    .side-greeting .gl { position: relative; display: inline-block; cursor: default; }
+    .side-greeting .gc { position: relative; z-index: 1; }
+    .side-greeting .gk { position: absolute; left: 50%; top: 50%; width: 2.2em; height: 3em; z-index: 0; pointer-events: none;
+      transform: translate(-50%, -57%) scale(0); opacity: 0; transform-origin: 50% 85%;
+      transition: transform .25s ease .55s, opacity .25s ease .55s; }
+    .side-greeting .gl:hover .gk { transform: translate(-50%, -57%) scale(1); opacity: 1;
+      transition: transform .4s cubic-bezier(.34, 1.7, .64, 1), opacity .12s ease; }
+    .side-greeting .gk svg { width: 100%; height: 100%; overflow: visible; display: block; }
+    .side-greeting .gk .arm { transform-box: view-box; animation: kid-wave .55s ease-in-out infinite alternate; animation-play-state: paused; }
+    .side-greeting .gk .arm.r { animation-delay: -.27s; }
+    .side-greeting .gl:hover .gk .arm { animation-play-state: running; }
+    @keyframes kid-wave { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      .side-greeting .gk, .side-greeting .gl:hover .gk { transition: none; }
+      .side-greeting .gk .arm { animation: none; }
+    }
     body.list-view .dash-title { display: none; }
     body.list-view main > .section > .container { width: calc(100% - 48px); max-width: none; }
     @media (max-width: 899px) {
@@ -243,12 +263,61 @@
       $('status').hidden = view !== 'status';
     }
 
+
+    // The greeting, with a little child character that pops up behind each letter you hover over
+    const SKIN = ['#F6D0B5', '#E0A97F', '#B9794F', '#8D5524', '#F1C9A5'];
+    const HAIR = ['#3B2A20', '#8A5A2B', '#E7B84A', '#1F1F1F', '#B5651D', '#D4552F'];
+    const SHIRT = ['#FF8A70', '#BEDD96', '#FFD166', '#7FB7FF', '#C9A7FF', '#FF9FB2', '#5FD0B0'];
+    function kidSvg(i) {
+      const skin = SKIN[(i * 3) % SKIN.length], hair = HAIR[(i * 5 + 1) % HAIR.length], shirt = SHIRT[(i * 2) % SHIRT.length];
+      const style = i % 6;
+      const fringe = `<path d="M15 28 Q15 11 30 11 Q45 11 45 28 Q38 20 30 20 Q22 20 15 28Z" fill="${hair}"/>`;
+      const back = [
+        '',
+        `<circle cx="13" cy="27" r="6.5" fill="${hair}"/><circle cx="47" cy="27" r="6.5" fill="${hair}"/>`,
+        `<circle cx="30" cy="9" r="7.5" fill="${hair}"/>`,
+        `<circle cx="16" cy="19" r="6.5" fill="${hair}"/><circle cx="24" cy="12" r="6.5" fill="${hair}"/><circle cx="36" cy="12" r="6.5" fill="${hair}"/><circle cx="44" cy="19" r="6.5" fill="${hair}"/>`,
+        `<path d="M12 26 Q12 7 30 7 Q48 7 48 26 V45 H41 V28 H19 V45 H12Z" fill="${hair}"/>`,
+        `<path d="M14 24 L17 8 L23 17 L30 5 L37 17 L43 8 L46 24Z" fill="${hair}"/>`,
+      ][style];
+      return `<svg viewBox="0 0 60 84" aria-hidden="true" focusable="false">`
+        + `<g class="arm l" style="transform-origin:16px 54px"><path d="M16 54 L5 36" stroke="${shirt}" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="5" cy="33" r="4.8" fill="${skin}"/></g>`
+        + `<g class="arm r" style="transform-origin:44px 54px"><path d="M44 54 L55 36" stroke="${shirt}" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="55" cy="33" r="4.8" fill="${skin}"/></g>`
+        + `<path d="M13 52 Q13 46 20 46 H40 Q47 46 47 52 V84 H13Z" fill="${shirt}"/>`
+        + `<rect x="26" y="40" width="8" height="8" rx="3" fill="${skin}"/>`
+        + back
+        + `<circle cx="30" cy="28" r="15" fill="${skin}"/>`
+        + (style === 4 || style === 5 ? '' : '')
+        + fringe
+        + `<circle cx="24" cy="30" r="1.9" fill="#222"/><circle cx="36" cy="30" r="1.9" fill="#222"/>`
+        + `<circle cx="20" cy="35" r="2.8" fill="#FF8A70" opacity=".45"/><circle cx="40" cy="35" r="2.8" fill="#FF8A70" opacity=".45"/>`
+        + `<path d="M24.5 36 Q30 41.5 35.5 36" stroke="#222" stroke-width="1.9" stroke-linecap="round" fill="none"/>`
+        + `</svg>`;
+    }
+    function setGreeting(text) {
+      const el = $('side-greeting');
+      el.replaceChildren();
+      el.setAttribute('aria-label', text);
+      let n = 0;
+      String(text).split(' ').forEach((word, wi, words) => {
+        const w = document.createElement('span'); w.className = 'gw'; w.setAttribute('aria-hidden', 'true');
+        for (const ch of word) {
+          const l = document.createElement('span'); l.className = 'gl';
+          const c = document.createElement('span'); c.className = 'gc'; c.textContent = ch;
+          const k = document.createElement('span'); k.className = 'gk'; k.innerHTML = kidSvg(n++);
+          l.append(k, c); w.append(l);
+        }
+        el.append(w);
+        if (wi < words.length - 1) el.append(' ');
+      });
+    }
+
     // "Hello <first name>": the name set on the account, or the start of the email address if no name is set
     function greet(me) {
       let name = String(me.name || '').trim().split(/\s+/)[0];
       if (!name) name = String(me.email || '').split('@')[0].replace(/[._-]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
       document.querySelector('.dash-title').textContent = name ? 'Hello ' + name : 'Hello';
-      $('side-greeting').textContent = name ? 'Hello ' + name : 'Hello';
+      setGreeting(name ? 'Hello ' + name : 'Hello');
     }
 
     async function load() {
