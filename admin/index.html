@@ -77,6 +77,13 @@
     #edit-view { width: calc(100vw - 60px); margin-left: calc(50% - 50vw + 30px); }
     @media (max-width: 700px) { #edit-view { width: 100%; margin-left: 0; } }
     #edit-frame { width: 100%; height: calc(100vh - 172px); min-height: 520px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; }
+    @media (min-width: 700px) {
+      body.auth-view main > .section { min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; }
+      body.auth-view main > .section > .container { width: min(480px, 100% - 32px); margin: 0; }
+      body.auth-view .dash-title, body.auth-view .login-box h2, body.auth-view .login-box .section-intro, body.auth-view .forgot, body.auth-view #setup-done { text-align: center; }
+      body.auth-view .login-box { max-width: none; margin: 0 auto; }
+      body.auth-view .login-box .btn-lg { display: block; margin-left: auto; margin-right: auto; }
+    }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -204,6 +211,7 @@
     const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
     function show(view) {
+      document.body.classList.toggle('auth-view', view === 'login' || view === 'setup');
       $('login-view').hidden = view !== 'login';
       $('setup-view').hidden = view !== 'setup';
       $('list-view').hidden = view !== 'list';
