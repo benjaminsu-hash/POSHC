@@ -47,9 +47,23 @@
       #print-area ul { padding-left: 20px; }
       #print-area img { max-width: 360px; border: 1px solid #999; }
     }
-    .admin-tabs { display: flex; gap: 8px; margin: 24px 0 0; flex-wrap: wrap; }
-    .admin-tabs button { font: inherit; font-weight: 700; padding: 10px 20px; border-radius: 999px; border: 2px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
-    .admin-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+    /* After login: the greeting and the pages as a list on the left, the page on the right */
+    .admin-shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 36px; align-items: start; }
+    .admin-side { position: sticky; top: calc(var(--site-header-h, 64px) + 20px); }
+    .side-greeting { margin: 0 0 18px; font-family: var(--font-head); font-weight: 700; font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+    .admin-nav { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid rgba(0,0,0,.25); }
+    .admin-nav li { border-top: 1px solid rgba(0,0,0,.25); }
+    .admin-nav button { display: block; width: 100%; text-align: left; font: inherit; font-weight: 500; color: var(--ink); background: none; border: 0; padding: 15px 14px; cursor: pointer; }
+    .admin-nav button:hover { background: #f1f1f1; }
+    .admin-nav button[aria-selected="true"] { font-weight: 700; background: #f1f1f1; box-shadow: inset 5px 0 0 var(--salmon); }
+    .admin-nav button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+    .admin-main .admin-bar { margin-top: 0; }
+    body.list-view .dash-title { display: none; }
+    body.list-view main > .section > .container { width: calc(100% - 48px); max-width: none; }
+    @media (max-width: 899px) {
+      .admin-shell { grid-template-columns: 1fr; gap: 20px; }
+      .admin-side { position: static; }
+    }
     .sig-img { display: block; background: #fff; border-radius: 10px; max-width: 280px; width: 100%; height: auto; margin-top: 6px; }
     .login-box { max-width: 420px; }
     .forgot { margin: 16px 0 0; }
@@ -74,8 +88,7 @@
     .pub { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     #edit-status { font-weight: 700; font-size: .8rem; text-align: center; }
     /* The website view is almost the full width of the screen, not squeezed into the page column */
-    #edit-view { width: calc(100vw - 60px); margin-left: calc(50% - 50vw + 30px); }
-    @media (max-width: 700px) { #edit-view { width: 100%; margin-left: 0; } }
+    #edit-view { width: 100%; }
     #edit-frame { width: 100%; height: calc(100vh - 172px); min-height: 520px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; }
     body.auth-view main > .section {
       background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), url('/images/banner.jpg') center / cover no-repeat;
@@ -142,12 +155,16 @@
         </div>
 
         <!-- Enquiries -->
-        <div id="list-view" hidden>
-          <div class="admin-tabs" role="tablist" aria-label="Records">
-            <button type="button" role="tab" id="tab-enq" aria-selected="true">Enquiries</button>
-            <button type="button" role="tab" id="tab-ack" aria-selected="false">Acknowledgements</button>
-            <button type="button" role="tab" id="tab-edit" aria-selected="false">Edit website</button>
-          </div>
+        <div id="list-view" class="admin-shell" hidden>
+          <aside class="admin-side">
+            <p class="side-greeting" id="side-greeting">Hello</p>
+            <ul class="admin-nav" role="tablist" aria-label="Admin pages">
+              <li><button type="button" role="tab" id="tab-enq" aria-selected="false">Enquiries</button></li>
+              <li><button type="button" role="tab" id="tab-ack" aria-selected="true">Acknowledgements</button></li>
+              <li><button type="button" role="tab" id="tab-edit" aria-selected="false">Edit website</button></li>
+            </ul>
+          </aside>
+          <div class="admin-main">
           <div class="admin-bar">
             <input type="search" id="search" placeholder="Search name, email, child…" aria-label="Search enquiries">
             <select id="service-filter" aria-label="Filter by service">
@@ -163,7 +180,6 @@
               <option value="enrolled">Enrolled</option>
               <option value="closed">Closed</option>
             </select>
-            <button class="btn btn-dark" id="refresh" type="button">Refresh</button>
             <button class="btn btn-dark" id="export" type="button">Export CSV</button>
             <span class="count" id="count"></span>
           </div>
@@ -189,6 +205,7 @@
             <iframe id="edit-frame" title="The website, ready to edit"></iframe>
           </div>
 
+          </div>
         </div>
 
         <p id="status" class="section-intro">Loading…</p>
@@ -218,6 +235,7 @@
 
     function show(view) {
       document.body.classList.toggle('auth-view', view === 'login' || view === 'setup');
+      document.body.classList.toggle('list-view', view === 'list');
       $('login-view').hidden = view !== 'login';
       $('setup-view').hidden = view !== 'setup';
       $('list-view').hidden = view !== 'list';
@@ -230,6 +248,7 @@
       let name = String(me.name || '').trim().split(/\s+/)[0];
       if (!name) name = String(me.email || '').split('@')[0].replace(/[._-]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
       document.querySelector('.dash-title').textContent = name ? 'Hello ' + name : 'Hello';
+      $('side-greeting').textContent = name ? 'Hello ' + name : 'Hello';
     }
 
     async function load() {
@@ -245,7 +264,7 @@
       if (!res.ok || !res2.ok) { $('status').textContent = 'Something went wrong loading records.'; return; }
       all = (await res.json()).enquiries;
       acks = (await res2.json()).acknowledgements;
-      render(); show('list');
+      render(); show('list'); listLoaded = true;
       if (window.openEditorFromHash) window.openEditorFromHash();
       fetch('/api/admin/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(m => { if (m) greet(m); }).catch(() => {});
     }
@@ -258,8 +277,17 @@
       });
     }
 
+    let listLoaded = false;
+    async function refreshAcks() {
+      try {
+        const r = await fetch('/api/admin/acknowledgements', { credentials: 'same-origin' });
+        if (r.ok) { acks = (await r.json()).acknowledgements; if (tab === 'ack') render(); }
+      } catch { /* keep what is on screen */ }
+    }
+
     function setTab(t) {
       tab = t;
+      if (t === 'ack' && listLoaded) refreshAcks();
       const editing = t === 'edit';
       $('tab-enq').setAttribute('aria-selected', String(t === 'enq'));
       $('tab-ack').setAttribute('aria-selected', String(t === 'ack'));
@@ -339,7 +367,7 @@
         const row = document.createElement('div'); row.className = 'manage-row';
         const printBtn = document.createElement('button'); printBtn.type = 'button'; printBtn.className = 'btn btn-dark btn-sm'; printBtn.textContent = 'Download / print';
         printBtn.addEventListener('click', () => printAck(a));
-        const del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn-outline btn-sm'; del.textContent = 'Delete';
+        const del = document.createElement('button'); del.type = 'button'; del.className = 'linklike'; del.textContent = 'Delete';
         del.style.cssText = 'color:var(--ink);border-color:var(--ink)';
         const msg = document.createElement('span'); msg.className = 'saved';
         row.append(printBtn, del, msg); manage.append(row);
@@ -393,7 +421,7 @@
       sel.value = e.status;
       const notes = document.createElement('textarea'); notes.rows = 2; notes.placeholder = 'Internal notes (not visible to parents)'; notes.value = e.notes || '';
       const save = document.createElement('button'); save.type = 'button'; save.className = 'btn btn-dark btn-sm'; save.textContent = 'Save';
-      const del = document.createElement('button'); del.type = 'button'; del.className = 'btn btn-outline btn-sm'; del.textContent = 'Delete';
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'linklike'; del.textContent = 'Delete';
       del.style.cssText = 'color:var(--ink);border-color:var(--ink)';
       const msg = document.createElement('span'); msg.className = 'saved';
       row.append(sel, save, del, msg);
@@ -449,7 +477,6 @@
       await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
       all = []; acks = []; show('login');
     });
-    $('refresh').addEventListener('click', load);
     // ---------------------------------------------------------------- Edit website
     // The real site is shown in a frame. Its text sections become editable; each has its own Save bar,
     // and "Save all changes" at the top saves everything that was changed. Saved text goes live straight away.
