@@ -60,6 +60,7 @@
     .edit-bar { position: sticky; top: 0; z-index: 5; background: #fff; border: 2px solid var(--ink); border-radius: 16px; padding: 10px 12px; margin: 16px 0 10px; display: grid; gap: 8px; }
     .edit-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .edit-bar select { font: inherit; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; }
+    .viewing { font-weight: 700; }
     .fmt { font: inherit; font-weight: 700; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
     .fmt:hover { background: var(--green); }
     .edit-hint { margin: 0; font-size: .85rem; }
@@ -148,12 +149,9 @@
           <div id="edit-view" hidden>
             <div class="edit-bar">
               <div class="edit-row">
-                <select id="site-pick" aria-label="Which service to edit">
-                  <option value="cedar">Cedar College</option>
-                  <option value="vacation">Vacation Care</option>
-                </select>
-                <button type="button" class="fmt" id="cmd-file" title="Upload a PDF or picture and add it where your cursor is">Add file / picture</button>
-                <input type="file" id="file-input" accept="application/pdf,image/png,image/jpeg,image/gif,image/webp" hidden>
+                <span class="viewing">You are now viewing the</span>
+                <button type="button" class="btn btn-dark btn-sm" id="site-pick" title="Click to switch to the other page">Cedar College &#8645;</button>
+                <span class="viewing">page.</span>
               </div>
               <div class="edit-row">
                 <button type="button" class="btn btn-primary btn-sm" id="save-all" disabled>Save all changes</button>
@@ -597,27 +595,13 @@
     }
 
     // Toolbar
-    const run = (cmd, val) => { const d = frame.contentDocument; if (d) { frame.contentWindow.focus(); d.execCommand(cmd, false, val); } };
-    $('cmd-file').addEventListener('mousedown', (e) => e.preventDefault());
-    $('cmd-file').addEventListener('click', () => $('file-input').click());
-    $('file-input').addEventListener('change', async () => {
-      const f = $('file-input').files[0]; $('file-input').value = '';
-      if (!f) return;
-      if (f.size > 5 * 1024 * 1024) { alert('That file is over 5 MB. Please use a smaller one.'); return; }
-      const sel = frame.contentWindow.getSelection(); const picked = sel && String(sel);
-      $('edit-status').textContent = 'Uploading…';
-      const res = await fetch('/api/admin/upload', { method: 'POST', credentials: 'same-origin', headers: { 'X-Filename': encodeURIComponent(f.name), 'Content-Type': 'application/octet-stream' }, body: f });
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok) { $('edit-status').textContent = out.error || 'Upload failed'; alert(out.error || 'Upload failed'); return; }
-      const esc = (t) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      if (out.type.startsWith('image/')) run('insertImage', out.url);
-      else run('insertHTML', `<a href="${out.url}" target="_blank">${esc(picked || f.name.replace(/\.[^.]*$/, ''))}</a>`);
-      $('edit-status').textContent = 'Uploaded ✓ Now press Save';
-    });
     $('save-all').addEventListener('click', saveAll);
-    $('site-pick').addEventListener('change', () => {
-      if (dirtyCount() && !confirm('You have changes that are not saved. Switch anyway and lose them?')) { $('site-pick').value = svc; return; }
-      svc = $('site-pick').value; loadFrame();
+    const NAMES = { cedar: 'Cedar College', vacation: 'Vacation Care' };
+    $('site-pick').addEventListener('click', () => {
+      if (dirtyCount() && !confirm('You have changes that are not saved. Switch pages anyway and lose them?')) return;
+      svc = svc === 'cedar' ? 'vacation' : 'cedar';
+      $('site-pick').innerHTML = NAMES[svc] + ' &#8645;';
+      loadFrame();
     });
     $('edit-refresh').addEventListener('click', () => {
       if (dirtyCount() && !confirm('You have changes that are not saved. Reload anyway and lose them?')) return;
