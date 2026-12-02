@@ -2,11 +2,7 @@
 // Loads the Policies & Information and Spike text, shows only what applies to this service,
 // and builds the "Jump to" list.
 (async function () {
-  // On phones every row starts closed, so parents see the whole list first.
-  // (On larger screens the Policies & Information row is open by default.)
-  if (window.matchMedia('(max-width: 560px)').matches) {
-    document.querySelectorAll('.acc-item[open]').forEach((d) => d.removeAttribute('open'));
-  }
+  // The Enrolment row is open by default on every screen size (set with `open` in the HTML).
 
   const service = document.body.dataset.service;          // "cedar" or "vacation"
 
@@ -119,7 +115,7 @@
   // On desktop the section heading is a title, not a toggle
   items.forEach((it) => it.querySelector('summary').addEventListener('click', (e) => { if (desktop.matches) e.preventDefault(); }));
   desktop.addEventListener('change', () => {
-    if (!desktop.matches) items.forEach((it) => { it.open = false; });
+    if (!desktop.matches) items.forEach((it) => { it.open = it.dataset.kind === 'enrolment'; });
     layout();
   });
   layout();
@@ -195,6 +191,12 @@
     });
     ['pointerup', 'pointercancel'].forEach((t) => canvas.addEventListener(t, () => { drawing = false; }));
     document.getElementById('sig-clear').addEventListener('click', clearPad);
+    // The saved PDF takes its file name from the page title, so while printing the title becomes
+    // "POSHC Parent Acknowledgement - <family name> - <date>"
+    let printTitle = '', pageTitle = document.title;
+    window.addEventListener('beforeprint', () => { if (printTitle) { pageTitle = document.title; document.title = printTitle; } });
+    window.addEventListener('afterprint', () => { if (printTitle) document.title = pageTitle; });
+    document.getElementById('ack-print').addEventListener('click', () => window.print());
     clearPad();
 
     ackForm.addEventListener('submit', async (e) => {
@@ -217,6 +219,21 @@
           body: new URLSearchParams(new FormData(ackForm)).toString(),
         });
         if (!res.ok) throw new Error(res.status);
+        // On-screen copy for the parent to save or print (kept only on their screen, not stored by us)
+        const fd = new FormData(ackForm);
+        const set = (id, v) => { document.getElementById(id).textContent = v; };
+        set('rc-service', service === 'cedar' ? 'Cedar College' : 'Vacation Care');
+        set('rc-family', fd.get('family-name'));
+        set('rc-parents', fd.get('parent-names'));
+        set('rc-children', fd.get('children-names'));
+        set('rc-signature', fd.get('signature'));
+        set('rc-date', new Date().toLocaleString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Adelaide' }));
+        const sigImg = document.getElementById('rc-sig-img');
+        sigImg.src = fd.get('signature-image');
+        sigImg.hidden = false;
+        const safeName = String(fd.get('family-name')).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+        const isoDate = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Adelaide' }); // 2026-12-02
+        printTitle = 'POSHC Parent Acknowledgement - ' + safeName + ' - ' + isoDate;
         ackForm.hidden = true;
         document.getElementById('ack-done').hidden = false;
         markAckDone();
@@ -394,6 +411,7 @@
     ctaBtn.hidden = done;
     [sideSub.ack, subButtons.ack].forEach((b) => b.classList.toggle('is-done', done));
     tags.forEach((t) => { t.textContent = done ? 'Done \u2713' : 'Required'; });
+    updateSubBar();
   }
   // Called after the form is sent: remembers on this device that it has been done
   function markAckDone() {
@@ -401,7 +419,11 @@
     renderAckState();
   }
 
+  // Phones: while the orange "Action needed" banner is showing, the sub-tab bar is not needed
+  let currentSub = 'policies';
+  function updateSubBar() { panel.classList.toggle('no-subtabs', currentSub === 'policies' && !ackDone()); }
   function showSub(id) {
+    currentSub = id;
     banner.hidden = id !== 'policies';
     policiesView.hidden = id !== 'policies';
     ackView.hidden = id !== 'ack';
@@ -410,6 +432,7 @@
     sideSub.ack.setAttribute('aria-current', String(id === 'ack'));
     if (id === 'ack') Object.values(sideSections).forEach((b) => b.setAttribute('aria-current', 'false'));
     else if (typeof updateSpy === 'function') requestAnimationFrame(updateSpy);
+    updateSubBar();
   }
   showSub('policies');
   renderAckState();

@@ -492,3 +492,55 @@ h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin: 0 0 12px; }
   width: 100%; font: inherit; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 12px; background: #fff;
 }
 .enquiry-form input[type="password"]:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+/* Phones: the section list looks like the desktop list (flat rows, thin dividers, grey selected row with an orange bar) */
+@media (max-width: 899px) {
+  .acc { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 24px; border-bottom: 1px solid rgba(0,0,0,.25); }
+  .acc-item, .acc-item:nth-child(even) { border: 0; border-radius: 0; border-top: 1px solid rgba(0,0,0,.25); background: transparent; overflow: visible; }
+  .acc-item summary { background: none; padding: 16px 14px; }
+  .acc-item summary h2 { font-size: 1rem; font-weight: 500; }
+  .acc-item summary::after { width: 8px; height: 8px; border-width: 2px; }
+  .acc-item[open] summary { background: #f1f1f1; box-shadow: inset 5px 0 0 var(--salmon); }
+  .acc-item[open] summary h2 { font-weight: 700; }
+  .acc-body { padding: 4px 14px 28px; }
+  .acc-body .btn { max-width: 100%; white-space: normal; text-align: center; }
+}
+
+/* Phones: smaller text overall, and no sub-tab bar while the orange "Action needed" banner is the way in */
+@media (max-width: 899px) {
+  html { font-size: 14px; }
+  .no-subtabs .subtabs { display: none; }
+}
+
+/* Greeting above the section list (phones only; desktop has the list and the content side by side) */
+.portal-greeting { margin: 0 0 4px; text-align: center; }
+.portal-greeting h2 { font-size: 1.3rem; margin: 0 0 6px; }
+.portal-greeting p { margin: 0; color: var(--muted); }
+@media (min-width: 900px) { .portal-greeting { display: none; } }
+
+/* Closing note under the section list (phones only) */
+.portal-closing { margin: 28px 0 8px; text-align: center; }
+.portal-closing p { margin: 0 0 8px; }
+.portal-closing a { color: inherit; font-weight: 700; }
+@media (min-width: 900px) { .portal-closing { display: none; } }
+
+/* Parent Acknowledgement: on-screen copy the parent can save or print */
+.ack-done .ack-receipt-list { margin: 16px 0 12px; padding: 0; background: #fff; border-radius: 14px; }
+.ack-receipt-list div { display: flex; gap: 12px; padding: 10px 14px; border-top: 1px solid rgba(0,0,0,.12); }
+.ack-receipt-list div:first-child { border-top: 0; }
+.ack-receipt-list dt { flex: 0 0 40%; color: var(--muted); }
+.ack-receipt-list dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.ack-done .rc-sig-label { margin: 12px 0 6px; color: var(--muted); }
+.rc-sig-img { display: block; width: 100%; max-width: 360px; background: #fff; border-radius: 12px; border: 1px solid rgba(0,0,0,.2); }
+.ack-done .rc-foot { margin: 14px 0 18px; font-size: .85rem; color: var(--muted); }
+.ack-done .ack-print-hint { margin-top: 10px; font-size: .85rem; color: var(--muted); }
+@media print {
+  body * { visibility: hidden; }
+  #ack-receipt, #ack-receipt * { visibility: visible; }
+  #ack-receipt { position: absolute; left: 0; top: 0; width: 100%; padding: 24px; }
+  .ack-receipt-list { border: 1px solid #999; }
+}
+.ack-done .rc-agreed { margin: 6px 0 4px; }
+.ack-done .rc-agreed p { margin: 0 0 6px; }
+.rc-agreed ul { margin: 0; padding-left: 20px; }
+.rc-agreed li { margin-bottom: 6px; }

@@ -27,6 +27,8 @@ Plain HTML/CSS – no build step. Open `index.html` in a browser, or run `python
 - Have the client proof-read the Policies & Information text (drafted from the Cedar and Vac Care family handbook PDFs)
 
 ## Enquiries admin (`/admin/`)
+The Enquiries tab is switched off for now (no page links to the enquiry form), so `/admin/` shows only Acknowledgements. To bring it back, set `SHOW_ENQUIRIES = true` near the top of the script in `admin/index.html`.
+
 Enquiry form submissions are saved to a Netlify Database (Postgres) table `enquiries` by `netlify/functions/save-enquiry.mts` (schema in `netlify/database/migrations/`). The admin page reads and manages them behind a Netlify Identity login (role `admin`): change status (new/contacted/enrolled/closed), add internal notes, delete, export CSV.
 
 Enquiries older than 12 months are deleted automatically on the 1st of each month (`purge-old-enquiries.mts`, change `RETENTION_MONTHS` to adjust).
@@ -36,6 +38,13 @@ One-time Netlify setup (dashboard only, after this is merged and deployed):
 2. **Project configuration → Identity → Enable Identity**, set registration to **Invite only**.
 3. **Identity → Users → Invite users** (client's email). The emailed link opens a "Choose a password" page on `/admin/` (the site root forwards invite and reset links there; the browser code is `admin/identity.js`, a bundle of `@netlify/identity`). After they set a password, edit the user in Identity and add the role `admin` (it is never granted automatically). Until then they see "hasn't been given admin access yet". "Forgot your password?" on the login page sends a reset link that uses the same page.
 4. **Forms → Notifications → Add notification → Email** to `poshc@futures.family`, so each acknowledgement (and enquiry) is also emailed. Do this for the `acknowledgement` form at least.
+
+5. **Emailed copy of the Parent Acknowledgement (not switched on yet).** Right now, after submitting, parents see an on-screen copy with a "Save or print your copy" button. The code to also email them is ready but dormant: it needs an `email` field added back to the form (`acknowledgement/content.html` and `__forms.html`) and the setup below. A copy would be sent from the poshc@futures.family mailbox by a small Google Apps Script (`google-apps-script/ack-mailer.gs`). One-time setup, signed in to Google as poshc@futures.family:
+   1. Go to script.google.com, **New project**, name it `POSHC acknowledgement mailer`, and paste in the contents of `google-apps-script/ack-mailer.gs`.
+   2. **Project Settings (gear) → Script properties → Add**: name `SECRET`, value a long random password (keep a copy for step 4).
+   3. **Deploy → New deployment → Web app**: Execute as **Me**, Who has access **Anyone**. Approve the permission to send email. Copy the web app URL (ends in `/exec`).
+   4. In Netlify → Project configuration → Environment variables add `MAILER_URL` (the `/exec` URL) and `MAILER_SECRET` (the same password as `SECRET`, marked secret), then redeploy and publish.
+   Until both are set the acknowledgement is still saved, but no email is sent. The password in the script and in Netlify must match or the script refuses the request. Sending limit: about 1,500 recipients a day on Google Workspace. The parent's email is used only to send the copy; Netlify Forms keeps its own copy of each submission in the dashboard.
 
 Only enquiries received after this is deployed appear in `/admin/`; earlier ones stay in the Netlify Forms tab.
 

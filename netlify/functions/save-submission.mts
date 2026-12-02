@@ -1,4 +1,5 @@
 import { getDatabase } from "@netlify/database"
+import { sendAckCopy } from "../lib/ack-email.mts"
 
 const clip = (v: unknown, max: number) => {
   const s = (Array.isArray(v) ? v.join(", ") : String(v ?? "")).trim()
@@ -26,6 +27,9 @@ export default {
       await db.sql`
         INSERT INTO acknowledgements (service, family_name, parent_names, children_names, signature, signature_image)
         VALUES (${service}, ${family}, ${parents}, ${children}, ${signature}, ${signatureImage})`
+      // Email the parent a copy (their email address is used only to send this and is not saved by us)
+      const to = clip(d.email, 320)
+      if (to) await sendAckCopy({ to, service, family, parents, children, signature, signatureImage }, process.env)
       return
     }
 
