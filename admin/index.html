@@ -84,6 +84,7 @@
       body.auth-view .login-box { max-width: none; margin: 0 auto; }
       body.auth-view .login-box .btn-lg { display: block; margin-left: auto; margin-right: auto; }
     }
+    #setup-title:empty { display: none; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -118,7 +119,7 @@
 
         <!-- Set your password (opened from the Netlify invite or password reset email) -->
         <div id="setup-view" class="login-box" hidden>
-          <h2 id="setup-title">Choose a password</h2>
+          <h2 id="setup-title"></h2>
           <p class="section-intro" id="setup-intro">Fill in your details to finish setting up your account. Next time, you will log in with your email address and this password.</p>
           <div class="error" id="setup-error" role="alert" hidden></div>
           <form id="setup-form" class="enquiry-form">
