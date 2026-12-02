@@ -135,6 +135,16 @@
       const prefix = { 'handbook-body': 'handbook', 'spike-body': 'spike', 'guide-body': 'guide' }[id];
       if (prefix) {
         const edits = await saved;
+        // Anything above the first section (the intro text and, for Spike, the Open Spike button) becomes one editable block
+        const lead = [];
+        for (const n of [...el.children]) { if (n.tagName === 'SECTION') break; lead.push(n); }
+        if (lead.length) {
+          const intro = document.createElement('div');
+          intro.className = 'frag-intro'; intro.id = prefix + '-intro';
+          el.insertBefore(intro, lead[0]);
+          lead.forEach((n) => intro.append(n));
+          if (typeof edits[prefix + ':intro'] === 'string') intro.innerHTML = edits[prefix + ':intro'];
+        }
         el.querySelectorAll(':scope > section[id]').forEach((sec) => {
           const html = edits[prefix + ':' + sec.id];
           if (typeof html === 'string') sec.innerHTML = html;
