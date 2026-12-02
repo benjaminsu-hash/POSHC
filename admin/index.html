@@ -86,23 +86,18 @@
       100% { opacity: 0; transform: translate(var(--dx), var(--fall)) rotate(var(--rot)); }
     }
     /* A quiet day, and a new acknowledgement: a child peeks over the edge */
-    .empty-state { position: relative; margin: 64px 0 0; padding: 36px 24px 34px; max-width: 520px; background: #fff; border: 2px solid var(--ink); border-radius: 20px; text-align: center; }
-    .empty-state p { margin: 0; }
-    .empty-title { font-family: var(--font-head); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; margin-bottom: 6px !important; }
-    .empty-sub { color: var(--muted); }
-    .empty-kid, .card-kid { position: absolute; bottom: calc(100% - 2px); line-height: 0; transform-origin: 50% 100%; animation: kid-pop .6s cubic-bezier(.34, 1.7, .64, 1) .2s both; }
-    .empty-kid { right: 56px; width: 104px; }
+    .card-kid { position: absolute; bottom: calc(100% - 2px); line-height: 0; transform-origin: 50% 100%; animation: kid-pop .6s cubic-bezier(.34, 1.7, .64, 1) .2s both; }
     .card-kid { right: 92px; width: 70px; }
-    .empty-kid svg, .card-kid svg { display: block; width: 100%; height: auto; }
-    .empty-kid .hand, .card-kid .hand { animation: kid-grip .7s ease-in-out infinite alternate; }
-    .empty-kid .hand.b, .card-kid .hand.b { animation-delay: -.35s; }
+    .card-kid svg { display: block; width: 100%; height: auto; }
+    .card-kid .hand { animation: kid-grip .7s ease-in-out infinite alternate; }
+    .card-kid .hand.b { animation-delay: -.35s; }
     .enquiry.is-new { position: relative; margin-top: 44px; }
     .new-pill { position: absolute; top: 14px; right: 16px; background: var(--ink); color: #fff; font-size: .75rem; font-weight: 700; letter-spacing: .04em; padding: 4px 12px; border-radius: 999px; }
     @keyframes kid-pop { from { transform: scale(0) translateY(14px); } to { transform: none; } }
     @media (prefers-reduced-motion: reduce) {
       .cele-kid { animation: none; transform: none; }
       .cele-bubble { animation: none; transform: scale(1); }
-      .cele .wave-arm, .empty-kid, .card-kid, .empty-kid .hand, .card-kid .hand { animation: none; }
+      .cele .wave-arm, .card-kid, .card-kid .hand { animation: none; }
     }
     /* A photo fills the lower part of the grey column and fades out towards the top; the verse sits on it at the bottom */
     .side-photo { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; z-index: 0; overflow: hidden; pointer-events: none;
@@ -125,10 +120,11 @@
        The head is behind the letter and the hands grip its edge in front of it. */
     .side-greeting { isolation: isolate; line-height: 1.1; position: relative; z-index: 1; }
     .side-greeting .gw { display: inline-block; white-space: nowrap; }
+    .side-greeting .ww { display: inline-block; white-space: nowrap; }
     /* On desktop: "Hello" on one line, the name on the line below, nice and big */
     @media (min-width: 900px) {
       .side-greeting { font-size: clamp(2.8rem, 4.2vw, 3.8rem); line-height: .98; padding-top: .45em; margin-bottom: 14px; }
-      .side-greeting .gw { display: block; }
+      .side-greeting .gw { display: block; white-space: normal; }
     }
     .side-greeting .gl { position: relative; display: inline-block; cursor: default; }
     .side-greeting .gc { position: relative; z-index: 1; display: inline-block; }
@@ -388,12 +384,9 @@
       const [y, m, d] = adelaideDate();
       const num = (yy, mm, dd) => Math.floor(Date.UTC(yy, mm - 1, dd) / 86400000);
       const today = num(y, m, d), e = easterSunday(y), easter = num(y, e[0], e[1]);
-      if (m === 12 && d === 25) return { theme: 'santa', salute: 'Merry Christmas,' };
-      if (m === 12 && d >= 18 && d <= 26) return { theme: 'santa', salute: null };
-      if (m === 1 && d === 1) return { theme: 'party', salute: 'Happy New Year,' };
-      if (m === 12 && d === 31) return { theme: 'party', salute: null };
-      if (today === easter) return { theme: 'easter', salute: 'Happy Easter,' };
-      if (today >= easter - 2 && today <= easter + 1) return { theme: 'easter', salute: null };
+      if (m === 12 && d <= 25) return { theme: 'santa', salute: 'Merry Christmas,' };            // 1 to 25 December
+      if (m === 1) return { theme: 'party', salute: 'Happy New Year,' };                           // all of January
+      if (today >= easter - 2 && today <= easter + 1) return { theme: 'easter', salute: 'Happy Easter,' };   // Good Friday to Easter Monday
       return { theme: null, salute: null };
     }
     const DAY = dayInfo(), THEME = DAY.theme;
@@ -524,19 +517,29 @@
         gl.style.setProperty('--ay', y + 'px');
       });
     }
-    // A long line gets a smaller size so it still fits beside the page (each line is sized on its own)
+    // One size for the whole greeting, the same every day. It is chosen so the longest single word of any greeting
+    // ("afternoon,", "Christmas," ...) fits the column. A longer greeting wraps onto another line instead of getting smaller.
+    const ALL_SALUTES = ['Good morning,', 'Good afternoon,', 'Good evening,', 'Merry Christmas,', 'Happy Easter,', 'Happy New Year,'];
     function fitGreeting() {
       const el = $('side-greeting');
       if (!el) return;
-      const words = el.querySelectorAll('.gw');
-      words.forEach((w) => { w.style.fontSize = ''; });
+      el.style.fontSize = '';
       if (!window.matchMedia('(min-width: 900px)').matches) return;
       const avail = el.clientWidth;
-      words.forEach((w) => {
-        const r = document.createRange(); r.selectNodeContents(w);
-        const width = r.getBoundingClientRect().width;
-        if (avail && width > avail) w.style.fontSize = Math.max(parseFloat(getComputedStyle(w).fontSize) * avail / width * 0.96, 24) + 'px';
-      });
+      const base = parseFloat(getComputedStyle(el).fontSize);
+      const probe = document.createElement('div');
+      probe.className = 'side-greeting';
+      probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0;width:auto;padding:0;margin:0;white-space:nowrap;';
+      el.parentElement.append(probe);
+      let widest = 0;
+      const measure = (word) => {
+        const w = document.createElement('span'); w.style.display = 'inline-block'; w.textContent = word;
+        probe.append(w); widest = Math.max(widest, w.getBoundingClientRect().width);
+      };
+      ALL_SALUTES.forEach((t) => t.split(' ').forEach(measure));
+      el.querySelectorAll('.ww').forEach((w) => { const r = document.createRange(); r.selectNodeContents(w); widest = Math.max(widest, r.getBoundingClientRect().width); });
+      probe.remove();
+      if (avail && widest > avail) el.style.fontSize = Math.max(base * avail / widest * 0.97, 24) + 'px';
     }
     const refreshGreeting = () => { fitGreeting(); placeKids(); };
     window.addEventListener('resize', refreshGreeting);
@@ -552,9 +555,11 @@
       const total = [...lines.join('')].filter(isLetter).length;
       lines.forEach((line, li) => {
         const w = document.createElement('span'); w.className = 'gw'; w.setAttribute('aria-hidden', 'true');
+        let word = null;   // the word being built: its letters never break apart
         for (const ch of line) {
-          if (ch === ' ') { w.append(document.createTextNode(' ')); continue; }
-          if (!isLetter(ch)) { const pn = document.createElement('span'); pn.className = 'gp'; pn.textContent = ch; w.append(pn); continue; }
+          if (ch === ' ') { word = null; w.append(document.createTextNode(' ')); continue; }
+          if (!word) { word = document.createElement('span'); word.className = 'ww'; w.append(word); }
+          if (!isLetter(ch)) { const pn = document.createElement('span'); pn.className = 'gp'; pn.textContent = ch; word.append(pn); continue; }
           const l = document.createElement('span'); l.className = 'gl';
           const parts = peekParts(n, n === 0 ? 'side-l' : n === total - 1 ? 'side-r' : '');
           n++;
@@ -562,7 +567,7 @@
           const back = document.createElement('span'); back.className = 'gk back'; back.innerHTML = parts.back;
           const c = document.createElement('span'); c.className = 'gc'; c.textContent = ch;
           const front = document.createElement('span'); front.className = 'gk front'; front.innerHTML = parts.front;
-          l.append(back, c, front); w.append(l);
+          l.append(back, c, front); word.append(l);
         }
         el.append(w);
         if (li < lines.length - 1) el.append(' ');
@@ -687,10 +692,8 @@
       $('count').textContent = `${rows.length} of ${acks.length}`;
       const box = $('acks'); box.replaceChildren();
       if (!rows.length) {
-        if (acks.length) { const p = document.createElement('p'); p.textContent = 'No matches.'; box.append(p); return; }
-        const empty = document.createElement('div'); empty.className = 'empty-state';
-        empty.innerHTML = '<span class="empty-kid">' + peekOverSvg(3) + '</span><p class="empty-title">It\u2019s quiet today. Enjoy it!</p><p class="empty-sub">New acknowledgements will show up here.</p>';
-        box.append(empty); return;
+        const p = document.createElement('p'); p.textContent = acks.length ? 'No matches.' : 'No acknowledgements yet.';
+        box.append(p); return;
       }
       for (const a of rows) {
         const el = document.createElement('article'); el.className = 'enquiry';
