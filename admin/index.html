@@ -51,6 +51,7 @@
     .admin-shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 36px; align-items: start; }
     .admin-side { position: sticky; top: calc(var(--site-header-h, 64px) + 20px); }
     .side-greeting { margin: 0 0 18px; font-family: var(--font-head); font-weight: 700; font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+    .side-sub { margin: 0 0 18px; font-size: .85rem; line-height: 1.4; color: var(--muted); }
     .admin-nav { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid rgba(0,0,0,.25); }
     .admin-nav li { border-top: 1px solid rgba(0,0,0,.25); }
     .admin-nav button { display: block; width: 100%; text-align: left; font: inherit; font-weight: 500; color: var(--ink); background: none; border: 0; padding: 15px 14px; cursor: pointer; }
@@ -184,6 +185,7 @@
         <div id="list-view" class="admin-shell" hidden>
           <aside class="admin-side">
             <p class="side-greeting" id="side-greeting">Hello</p>
+            <p class="side-sub">We hope you’re having a splendid day!</p>
             <ul class="admin-nav" role="tablist" aria-label="Admin pages">
               <li><button type="button" role="tab" id="tab-enq" aria-selected="false">Enquiries</button></li>
               <li><button type="button" role="tab" id="tab-ack" aria-selected="true">Acknowledgements</button></li>
@@ -356,10 +358,12 @@
       el.replaceChildren();
       el.setAttribute('aria-label', text);
       let n = 0;
-      const total = String(text).replace(/ /g, '').length;
+      const isLetter = (ch) => /\p{L}/u.test(ch);
+      const total = [...String(text)].filter(isLetter).length;
       String(text).split(' ').forEach((word, wi, words) => {
         const w = document.createElement('span'); w.className = 'gw'; w.setAttribute('aria-hidden', 'true');
         for (const ch of word) {
+          if (!isLetter(ch)) { const pn = document.createElement('span'); pn.className = 'gp'; pn.textContent = ch; w.append(pn); continue; }
           const l = document.createElement('span'); l.className = 'gl';
           const parts = peekParts(n, n === 0 ? 'side-l' : n === total - 1 ? 'side-r' : '');
           n++;
@@ -379,8 +383,8 @@
     function greet(me) {
       let name = String(me.name || '').trim().split(/\s+/)[0];
       if (!name) name = String(me.email || '').split('@')[0].replace(/[._-]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
-      document.querySelector('.dash-title').textContent = name ? 'Hello ' + name : 'Hello';
-      setGreeting(name ? 'Hello ' + name : 'Hello');
+      document.querySelector('.dash-title').textContent = name ? 'Hello, ' + name : 'Hello';
+      setGreeting(name ? 'Hello, ' + name : 'Hello');
     }
 
     async function load() {
