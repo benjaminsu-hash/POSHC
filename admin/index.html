@@ -278,6 +278,7 @@
 
   <div id="print-area" aria-hidden="true"></div>
 
+  <script src="/admin/verses.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const FIELDS = [
@@ -307,14 +308,18 @@
     }
 
 
-    // Verse of the day: one verse a day, the same for everyone (King James Version). All are about how God and Jesus love children.
-    const VERSES = [["Matthew 19:14", "But Jesus said, Suffer little children, and forbid them not, to come unto me: for of such is the kingdom of heaven."], ["Mark 10:14", "But when Jesus saw it, he was much displeased, and said unto them, Suffer the little children to come unto me, and forbid them not: for of such is the kingdom of God."], ["Mark 10:15", "Verily I say unto you, Whosoever shall not receive the kingdom of God as a little child, he shall not enter therein."], ["Mark 10:16", "And he took them up in his arms, put his hands upon them, and blessed them."], ["Luke 18:16", "But Jesus called them unto him, and said, Suffer little children to come unto me, and forbid them not: for of such is the kingdom of God."], ["Matthew 18:3", "And said, Verily I say unto you, Except ye be converted, and become as little children, ye shall not enter into the kingdom of heaven."], ["Matthew 18:4", "Whosoever therefore shall humble himself as this little child, the same is greatest in the kingdom of heaven."], ["Matthew 18:5", "And whoso shall receive one such little child in my name receiveth me."], ["Matthew 18:10", "Take heed that ye despise not one of these little ones; for I say unto you, That in heaven their angels do always behold the face of my Father which is in heaven."], ["Matthew 18:14", "Even so it is not the will of your Father which is in heaven, that one of these little ones should perish."], ["Mark 9:36-37", "And he took a child, and set him in the midst of them: and when he had taken him in his arms, he said unto them, Whosoever shall receive one of such children in my name, receiveth me: and whosoever shall receive me, receiveth not me, but him that sent me."], ["Luke 9:48", "And said unto them, Whosoever shall receive this child in my name receiveth me: and whosoever shall receive me receiveth him that sent me: for he that is least among you all, the same shall be great."], ["Matthew 11:25", "At that time Jesus answered and said, I thank thee, O Father, Lord of heaven and earth, because thou hast hid these things from the wise and prudent, and hast revealed them unto babes."], ["Matthew 21:16", "And said unto him, Hearest thou what these say? And Jesus saith unto them, Yea; have ye never read, Out of the mouth of babes and sucklings thou hast perfected praise?"], ["Psalm 127:3", "Lo, children are an heritage of the LORD: and the fruit of the womb is his reward."], ["Isaiah 54:13", "And all thy children shall be taught of the LORD; and great shall be the peace of thy children."], ["Acts 2:39", "For the promise is unto you, and to your children, and to all that are afar off, even as many as the Lord our God shall call."], ["Isaiah 49:15", "Can a woman forget her sucking child, that she should not have compassion on the son of her womb? yea, they may forget, yet will I not forget thee."], ["Psalm 27:10", "When my father and my mother forsake me, then the LORD will take me up."], ["Psalm 68:5", "A father of the fatherless, and a judge of the widows, is God in his holy habitation."]];
+    // Verse of the day. The 365 verses are in /admin/verses.js (King James Version), one for each date of the year.
+    // The date is worked out in a fixed 365-day calendar, so 29 February shows the same verse as 28 February.
     function showVerse() {
-      const [y, m, d] = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Adelaide' }).split('-').map(Number);
-      const day = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
-      const v = VERSES[day % VERSES.length];
+      const list = window.VERSES || [];
+      if (!list.length) return;
+      const [, m, d] = new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Adelaide' }).split('-').map(Number);
+      const days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let n = Math.min(d, days[m - 1]) - 1;
+      for (let i = 0; i < m - 1; i++) n += days[i];
+      const v = list[n % list.length];
       $('verse-text').textContent = '“' + v[1] + '”';
-      $('verse-ref').textContent = v[0] + ' (KJV)';
+      $('verse-ref').textContent = v[0].replace(/^Psalms /, 'Psalm ') + ' (KJV)';
     }
     showVerse();
 
