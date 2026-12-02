@@ -77,9 +77,14 @@
     #edit-view { width: calc(100vw - 60px); margin-left: calc(50% - 50vw + 30px); }
     @media (max-width: 700px) { #edit-view { width: 100%; margin-left: 0; } }
     #edit-frame { width: 100%; height: calc(100vh - 172px); min-height: 520px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; }
+    body.auth-view main > .section {
+      background: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), url('/images/banner.jpg') center / cover no-repeat;
+      min-height: calc(100vh - var(--site-header-h, 64px)); padding: 28px 0;
+    }
+    body.auth-view main > .section > .container { background: #fff; border-radius: 20px; padding: 26px 24px 30px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
     @media (min-width: 700px) {
-      body.auth-view main > .section { min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; }
-      body.auth-view main > .section > .container { width: min(480px, 100% - 32px); margin: 0; }
+      body.auth-view main > .section { display: flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; }
+      body.auth-view main > .section > .container { width: min(520px, 100% - 32px); margin: 0; padding: 34px 36px 38px; }
       body.auth-view .dash-title, body.auth-view .login-box h2, body.auth-view .login-box .section-intro, body.auth-view .forgot, body.auth-view #setup-done { text-align: center; }
       body.auth-view .login-box { max-width: none; margin: 0 auto; }
       body.auth-view .login-box .btn-lg { display: block; margin-left: auto; margin-right: auto; }
