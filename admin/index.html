@@ -66,7 +66,10 @@
     .fmt:hover { background: var(--green); }
     .edit-hint { margin: 0; font-size: .85rem; }
     #edit-status { font-weight: 700; font-size: .9rem; margin-left: auto; }
-    #edit-frame { width: 100%; height: calc(100vh - 200px); min-height: 520px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; }
+    /* The website view is almost the full width of the screen, not squeezed into the page column */
+    #edit-view { width: calc(100vw - 60px); margin-left: calc(50% - 50vw + 30px); }
+    @media (max-width: 700px) { #edit-view { width: 100%; margin-left: 0; } }
+    #edit-frame { width: 100%; height: calc(100vh - 172px); min-height: 520px; border: 2px solid var(--ink); border-radius: 16px; background: #fff; }
     [hidden] { display: none !important; }
   </style>
 </head>
