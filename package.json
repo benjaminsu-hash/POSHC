@@ -7,6 +7,6 @@
     "@netlify/database": "^2.0.3",
     "@netlify/functions": "^6.1.1",
     "@netlify/identity": "^2.0.1",
-    "sanitize-html": "^2.18.2"
+    "sanitize-html": "2.17.0"
   }
 }
