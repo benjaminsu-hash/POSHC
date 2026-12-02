@@ -154,7 +154,7 @@
                 <span id="edit-status">No unpublished changes</span>
                 <button type="button" class="btn btn-primary btn-sm" id="save-all" disabled>Publish</button>
               </div>
-              <p class="edit-hint">Click any text to edit it. Click a button or link to change where it goes. Highlight words to format them. Press Publish to make your changes live.</p>
+              <p class="edit-hint">Click any text to edit it. Click a button to change its text and where it goes. Highlight words to format them. Press Publish to make your changes live.</p>
             </div>
             <p id="edit-loading" class="section-intro">Loading the website…</p>
             <iframe id="edit-frame" title="The website, ready to edit"></iframe>
@@ -470,7 +470,10 @@
       // Click a link or button to change where it goes
       const lstyle = doc.createElement('style');
       lstyle.textContent = `
-        .link-pop { position: fixed; z-index: 99999; display: none; align-items: center; gap: 8px; padding: 10px; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.08); font: 600 13px/1.3 Inter, system-ui, sans-serif; color: #111; }
+        .link-pop { position: fixed; z-index: 99999; display: none; flex-direction: column; gap: 8px; padding: 12px; background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.25), 0 0 0 1px rgba(0,0,0,.08); font: 600 13px/1.3 Inter, system-ui, sans-serif; color: #111; }
+        .link-pop .row { display: flex; align-items: center; gap: 10px; }
+        .link-pop .row span { width: 96px; flex: none; }
+        .link-pop .btns { display: flex; align-items: center; gap: 8px; }
         .link-pop input { font: inherit; font-weight: 500; width: min(360px, 60vw); padding: 7px 10px; border: 2px solid #111; border-radius: 8px; }
         .link-pop button { font: inherit; font-weight: 700; padding: 7px 14px; border-radius: 999px; border: 2px solid #111; background: #BEDD96; color: #111; cursor: pointer; }
         .link-pop .x { background: #fff; }
@@ -479,12 +482,20 @@
       `;
       doc.head.append(lstyle);
       const pop = doc.createElement('div'); pop.className = 'link-pop'; pop.contentEditable = 'false';
-      const lab = doc.createElement('span'); lab.textContent = 'Link address';
-      const inp = doc.createElement('input'); inp.type = 'text'; inp.placeholder = 'https://…';
+      const mkRow = (label, placeholder) => {
+        const row = doc.createElement('label'); row.className = 'row';
+        const t = doc.createElement('span'); t.textContent = label;
+        const i = doc.createElement('input'); i.type = 'text'; i.placeholder = placeholder;
+        row.append(t, i); return { row, input: i };
+      };
+      const textRow = mkRow('Button text', 'What the button says'), linkRow = mkRow('Link address', 'https://…');
+      const inp = linkRow.input, txt = textRow.input;
+      const btnRow = doc.createElement('div'); btnRow.className = 'btns';
       const apply = doc.createElement('button'); apply.type = 'button'; apply.textContent = 'Apply';
       const cancel = doc.createElement('button'); cancel.type = 'button'; cancel.className = 'x'; cancel.textContent = 'Cancel';
       const lmsg = doc.createElement('span'); lmsg.className = 'msg';
-      pop.append(lab, inp, apply, cancel, lmsg); doc.body.append(pop);
+      btnRow.append(apply, cancel, lmsg);
+      pop.append(textRow.row, linkRow.row, btnRow); doc.body.append(pop);
       let activeLink = null;
       const placePop = () => {
         if (!activeLink || !doc.contains(activeLink)) { pop.style.display = 'none'; return; }
@@ -499,21 +510,31 @@
       doc.addEventListener('click', (e) => {
         if (pop.contains(e.target)) return;
         const a = e.target.closest && e.target.closest('.edit-target a');
-        if (a) { activeLink = a; inp.value = a.getAttribute('href') || ''; lmsg.textContent = ''; placePop(); inp.focus(); inp.select(); return; }
+        if (a) {
+          activeLink = a; inp.value = a.getAttribute('href') || '';
+          const isButton = a.classList.contains('btn');
+          textRow.row.style.display = isButton ? 'flex' : 'none';   // plain links are edited in the text itself
+          txt.value = isButton ? a.textContent.trim() : '';
+          lmsg.textContent = ''; placePop(); (isButton ? txt : inp).focus(); (isButton ? txt : inp).select(); return;
+        }
         closePop();
       }, true);
       const doApply = () => {
-        const url = inp.value.trim();
-        if (!/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(url)) { lmsg.textContent = 'Start with https://, mailto: or tel:'; return; }
         const a = activeLink; if (!a) return;
+        const isButton = a.classList.contains('btn');
+        const label = txt.value.trim().replace(/\s+/g, ' ');
+        if (isButton && (!label || label.length > 80)) { lmsg.textContent = 'Please type the button text (up to 80 letters).'; return; }
+        const url = inp.value.trim();
+        if (!/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(url)) { lmsg.textContent = 'The link should start with https://, mailto: or tel:'; return; }
         a.setAttribute('href', url);
         if (/^https?:\/\//i.test(url)) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer'); }
+        if (isButton) a.textContent = label;
         const target = a.closest('.edit-target'); if (target) target.dispatchEvent(new Event('input', { bubbles: true }));
         closePop();
       };
       apply.addEventListener('click', doApply);
       cancel.addEventListener('click', closePop);
-      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doApply(); } if (e.key === 'Escape') closePop(); });
+      for (const box of [txt, inp]) box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doApply(); } if (e.key === 'Escape') closePop(); });
       win.addEventListener('scroll', placePop, { passive: true });
 
       // Thin floating bar that appears over highlighted text (icons only)

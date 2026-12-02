@@ -31,7 +31,7 @@ The admin page has an **Edit website** tab: the real Cedar College or Vacation C
 - Edits are stored in the database (`content_sections`, `content_versions`), not in the site files. The page fetches them from `/api/content` (cached on Netlify's CDN for a few minutes, cleared on every save) and swaps them in over the original text (`portal.js`). If that request fails, visitors see the original text.
 - Policies, Welcome Guide and Spike text is shared by both services (edit once); parts marked for one service only (for example the Cedar College address) are edited while viewing that service. Enrolment and Current Program are separate for each service.
 - Only plain page content is kept (headings, paragraphs, lists, links, tables, pictures). Anything else is removed when saving (`netlify/lib/content.mts`).
-- Clicking a link or button on the edit page opens a small box to change its address (for example the enrolment form download, Open Spike and the map buttons). The page has no upload button for now. The upload backend is built and ready (`/api/admin/upload`, stored in Netlify Blobs and served from `/uploads/...`) if a button is wanted later.
+- Clicking a button on the edit page opens a small box with two lines, the button text and the link address (a plain link only shows the address) (for example the enrolment form download, Open Spike and the map buttons). The page has no upload button for now. The upload backend is built and ready (`/api/admin/upload`, stored in Netlify Blobs and served from `/uploads/...`) if a button is wanted later.
 - The Parent Acknowledgement form and the printed copy are not editable here, because they are what parents agree to.
 - Needs a production deploy to be published once so the new database tables are created.
 
