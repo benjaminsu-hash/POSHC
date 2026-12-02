@@ -65,6 +65,45 @@
     .verse-label { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.88); margin-bottom: 8px !important; }
     .verse-text { font-size: .9rem; line-height: 1.5; font-style: italic; color: #fff; }
     .verse-ref { margin-top: 8px !important; font-size: .8rem; font-weight: 700; color: #fff; }
+    /* Celebration: a child pops up from the bottom corner, waves and says something */
+    .cele { position: fixed; right: 32px; bottom: 0; z-index: 300; display: flex; align-items: flex-end; gap: 8px; pointer-events: none; }
+    .cele-bubble { margin-bottom: 78px; background: #fff; color: var(--ink); font-weight: 700; font-size: 1.05rem; padding: 10px 18px; border-radius: 18px 18px 4px 18px; box-shadow: 0 6px 24px rgba(0,0,0,.28); transform: scale(0); transform-origin: 100% 100%; animation: bubble-pop .35s cubic-bezier(.34, 1.7, .64, 1) .4s forwards; }
+    .cele-kid { width: 120px; transform: translateY(105%); animation: cele-up .55s cubic-bezier(.34, 1.5, .64, 1) forwards; }
+    .cele-kid svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .cele .wave-arm { animation: kid-wave2 .5s ease-in-out .5s infinite alternate; }
+    .cele.out .cele-kid { animation: cele-down .4s ease-in forwards; }
+    .cele.out .cele-bubble { animation: bubble-out .2s ease-in forwards; }
+    .conf-origin { position: absolute; right: 60px; bottom: 98px; width: 0; height: 0; }
+    .conf { position: absolute; left: 0; top: 0; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: confetti 1.5s ease-out forwards; }
+    @keyframes cele-up { to { transform: translateY(0); } }
+    @keyframes cele-down { to { transform: translateY(110%); } }
+    @keyframes bubble-pop { to { transform: scale(1); } }
+    @keyframes bubble-out { to { transform: scale(0); } }
+    @keyframes kid-wave2 { from { transform: rotate(-16deg); } to { transform: rotate(18deg); } }
+    @keyframes confetti {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+      35% { opacity: 1; transform: translate(calc(var(--dx) * .7), var(--up)) rotate(calc(var(--rot) * .4)); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--fall)) rotate(var(--rot)); }
+    }
+    /* A quiet day, and a new acknowledgement: a child peeks over the edge */
+    .empty-state { position: relative; margin: 64px 0 0; padding: 36px 24px 34px; max-width: 520px; background: #fff; border: 2px solid var(--ink); border-radius: 20px; text-align: center; }
+    .empty-state p { margin: 0; }
+    .empty-title { font-family: var(--font-head); font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; margin-bottom: 6px !important; }
+    .empty-sub { color: var(--muted); }
+    .empty-kid, .card-kid { position: absolute; bottom: calc(100% - 2px); line-height: 0; transform-origin: 50% 100%; animation: kid-pop .6s cubic-bezier(.34, 1.7, .64, 1) .2s both; }
+    .empty-kid { right: 56px; width: 104px; }
+    .card-kid { right: 92px; width: 70px; }
+    .empty-kid svg, .card-kid svg { display: block; width: 100%; height: auto; }
+    .empty-kid .hand, .card-kid .hand { animation: kid-grip .7s ease-in-out infinite alternate; }
+    .empty-kid .hand.b, .card-kid .hand.b { animation-delay: -.35s; }
+    .enquiry.is-new { position: relative; margin-top: 44px; }
+    .new-pill { position: absolute; top: 14px; right: 16px; background: var(--ink); color: #fff; font-size: .75rem; font-weight: 700; letter-spacing: .04em; padding: 4px 12px; border-radius: 999px; }
+    @keyframes kid-pop { from { transform: scale(0) translateY(14px); } to { transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .cele-kid { animation: none; transform: none; }
+      .cele-bubble { animation: none; transform: scale(1); }
+      .cele .wave-arm, .empty-kid, .card-kid, .empty-kid .hand, .card-kid .hand { animation: none; }
+    }
     /* A photo fills the lower part of the grey column and fades out towards the top; the verse sits on it at the bottom */
     .side-photo { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; z-index: 0; overflow: hidden; pointer-events: none;
       -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.5) 28%, #000 62%);
@@ -327,12 +366,53 @@
     }
     showVerse();
 
-    // The greeting. Hover a letter and a tiny child peeks over the top of it, or round its side.
+    // ---------------------------------------------------------------- the little children
     const SKIN = ['#F6D0B5', '#E0A97F', '#B9794F', '#8D5524', '#F1C9A5'];
     const HAIR = ['#3B2A20', '#8A5A2B', '#E7B84A', '#1F1F1F', '#B5651D', '#D4552F'];
+    const SHIRT = ['#FF8A70', '#BEDD96', '#FFD166', '#7FB7FF', '#C9A7FF', '#FF9FB2', '#5FD0B0'];
     const OVER = ['over', 'over-l', 'over', 'over-r'];   // children peer over the top of most letters; the first and last letters have one peeking round the side
-    // A small head (drawn in a 40 x 40 box) centred on (cx, cy), looking towards the letter
-    function headSvg(cx, cy, i, look) {
+
+    // Special days: the children wear hats, and the greeting changes on the day itself
+    function adelaideDate() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Australia/Adelaide' }).split('-').map(Number); }
+    function easterSunday(y) {
+      const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+      return [Math.floor((h + l - 7 * m + 114) / 31), ((h + l - 7 * m + 114) % 31) + 1];   // [month, day]
+    }
+    function dayInfo() {
+      // Add ?theme=santa, ?theme=easter or ?theme=party to the address to see a hat on any day
+      const q = new URLSearchParams(location.search).get('theme');
+      if (q === 'santa') return { theme: 'santa', salute: 'Merry Christmas,' };
+      if (q === 'easter') return { theme: 'easter', salute: 'Happy Easter,' };
+      if (q === 'party') return { theme: 'party', salute: 'Happy New Year,' };
+      const [y, m, d] = adelaideDate();
+      const num = (yy, mm, dd) => Math.floor(Date.UTC(yy, mm - 1, dd) / 86400000);
+      const today = num(y, m, d), e = easterSunday(y), easter = num(y, e[0], e[1]);
+      if (m === 12 && d === 25) return { theme: 'santa', salute: 'Merry Christmas,' };
+      if (m === 12 && d >= 18 && d <= 26) return { theme: 'santa', salute: null };
+      if (m === 1 && d === 1) return { theme: 'party', salute: 'Happy New Year,' };
+      if (m === 12 && d === 31) return { theme: 'party', salute: null };
+      if (today === easter) return { theme: 'easter', salute: 'Happy Easter,' };
+      if (today >= easter - 2 && today <= easter + 1) return { theme: 'easter', salute: null };
+      return { theme: null, salute: null };
+    }
+    const DAY = dayInfo(), THEME = DAY.theme;
+    function salutation() {
+      if (DAY.salute) return DAY.salute;
+      const h = new Date().getHours();
+      return h < 12 ? 'Good morning,' : h < 17 ? 'Good afternoon,' : 'Good evening,';
+    }
+    const hatBack = (t) => t !== 'easter' ? '' :
+      `<ellipse cx="21.5" cy="4" rx="5" ry="13" transform="rotate(-10 21.5 4)" fill="#fff" stroke="#E7D5D5" stroke-width=".8"/><ellipse cx="21.5" cy="5" rx="2.2" ry="9" transform="rotate(-10 21.5 4)" fill="#FFB3C6"/>`
+      + `<ellipse cx="38.5" cy="4" rx="5" ry="13" transform="rotate(10 38.5 4)" fill="#fff" stroke="#E7D5D5" stroke-width=".8"/><ellipse cx="38.5" cy="5" rx="2.2" ry="9" transform="rotate(10 38.5 4)" fill="#FFB3C6"/>`;
+    const hatFront = (t) => t === 'santa'
+      ? `<path d="M13.5 20 C15 6 26 -3 41 -6 C41 4 44 13 47 20 Z" fill="#D62828"/><circle cx="42" cy="-7" r="5" fill="#fff"/><rect x="11.5" y="16" width="37" height="8" rx="4" fill="#fff"/>`
+      : t === 'party'
+        ? `<path d="M19 19 L30 -11 L41 19 Z" fill="#7FB7FF"/><circle cx="27" cy="9" r="1.7" fill="#fff"/><circle cx="33" cy="3" r="1.7" fill="#FFD166"/><circle cx="31" cy="13" r="1.7" fill="#FF8A70"/><circle cx="30" cy="-12" r="3.6" fill="#FFD166"/>`
+        : '';
+
+    // A small head (drawn in a 40 x 40 box) centred on (cx, cy), looking towards the letter. k is its size.
+    function headSvg(cx, cy, i, look, k = 0.47) {
       const skin = SKIN[(i * 3) % SKIN.length], hair = HAIR[(i * 5 + 1) % HAIR.length], style = i % 6;
       const fringe = `<path d="M15 28 Q15 11 30 11 Q45 11 45 28 Q38 20 30 20 Q22 20 15 28Z" fill="${hair}"/>`;
       const back = [
@@ -344,10 +424,12 @@
         `<path d="M14 24 L17 8 L23 17 L30 5 L37 17 L43 8 L46 24Z" fill="${hair}"/>`,
       ][style];
       const lx = look[0] * 3, ly = look[1] * 3;   // where the eyes are looking
-      return `<g transform="translate(${cx} ${cy}) scale(0.47) translate(-30 -28)">`
+      return `<g transform="translate(${cx} ${cy}) scale(${k}) translate(-30 -28)">`
+        + hatBack(THEME)
         + back
         + `<circle cx="30" cy="28" r="15" fill="${skin}"/>`
         + fringe
+        + hatFront(THEME)
         + `<circle cx="23.5" cy="30" r="4" fill="#fff"/><circle cx="36.5" cy="30" r="4" fill="#fff"/>`
         + `<circle cx="${23.5 + lx}" cy="${30 + ly}" r="2.1" fill="#222"/><circle cx="${36.5 + lx}" cy="${30 + ly}" r="2.1" fill="#222"/>`
         + `<circle cx="19" cy="36" r="2.6" fill="#FF8A70" opacity=".45"/><circle cx="41" cy="36" r="2.6" fill="#FF8A70" opacity=".45"/>`
@@ -355,6 +437,54 @@
         + `</g>`;
     }
     const handSvg = (x, y, skin, cls) => `<g class="hand ${cls}"><circle cx="${x}" cy="${y}" r="2.7" fill="${skin}"/></g>`;
+    // A child peeking over an edge: eyes and hands show, the mouth is hidden behind the edge. The bottom of the picture is the edge.
+    function peekOverSvg(i) {
+      const skin = SKIN[(i * 3) % SKIN.length];
+      return `<svg viewBox="0 4 40 26" aria-hidden="true" focusable="false">${headSvg(20, 22, i, [0, 0.7], 1)}`
+        + `<g class="hand a"><circle cx="9" cy="28" r="3.6" fill="${skin}"/></g><g class="hand b"><circle cx="31" cy="28" r="3.6" fill="${skin}"/></g></svg>`;
+    }
+    // A child waving from the bottom of the screen
+    function waveKidSvg(i) {
+      const skin = SKIN[(i * 3) % SKIN.length], shirt = SHIRT[(i * 2) % SHIRT.length];
+      return `<svg viewBox="0 0 90 100" aria-hidden="true" focusable="false">`
+        + `<path d="M22 76 L15 94" stroke="${shirt}" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="14" cy="97" r="5" fill="${skin}"/>`
+        + `<g class="wave-arm" style="transform-origin:68px 74px"><path d="M68 74 L80 48" stroke="${shirt}" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="81" cy="43" r="5.5" fill="${skin}"/></g>`
+        + `<path d="M16 100 V80 Q16 66 32 66 H58 Q74 66 74 80 V100Z" fill="${shirt}"/>`
+        + `<rect x="39" y="56" width="12" height="12" rx="4" fill="${skin}"/>`
+        + headSvg(45, 38, i, [0, 0.3], 1)
+        + `</svg>`;
+    }
+
+    // Celebration: a child pops up from the bottom corner, waves and says something, with a burst of confetti
+    function celebrate(text) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelectorAll('.cele').forEach(n => n.remove());
+      const wrap = document.createElement('div'); wrap.className = 'cele'; wrap.setAttribute('aria-hidden', 'true');
+      const bubble = document.createElement('div'); bubble.className = 'cele-bubble'; bubble.textContent = text;
+      const kid = document.createElement('div'); kid.className = 'cele-kid'; kid.innerHTML = waveKidSvg(Math.floor(Math.random() * 7));
+      wrap.append(bubble, kid);
+      if (!reduce) {
+        const origin = document.createElement('div'); origin.className = 'conf-origin';
+        const colours = ['#FF8A70', '#BEDD96', '#FFD166', '#7FB7FF', '#C9A7FF', '#FF9FB2', '#5FD0B0'];
+        for (let n = 0; n < 46; n++) {
+          const c = document.createElement('span'); c.className = 'conf';
+          c.style.background = colours[n % colours.length];
+          c.style.setProperty('--dx', (Math.random() * 300 - 190) + 'px');
+          c.style.setProperty('--up', -(90 + Math.random() * 170) + 'px');
+          c.style.setProperty('--fall', (40 + Math.random() * 190) + 'px');
+          c.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
+          c.style.animationDelay = (0.45 + Math.random() * 0.25) + 's';
+          origin.append(c);
+        }
+        wrap.append(origin);
+      }
+      document.body.append(wrap);
+      setTimeout(() => wrap.classList.add('out'), 2700);
+      setTimeout(() => wrap.remove(), 3300);
+    }
+
+    // ---------------------------------------------------------------- the greeting
+    // Hover a letter and a tiny child peeks over the top of it, or round its side.
     // Returns the head (drawn behind the letter) and the hands (drawn in front of it), plus where the child is anchored
     function peekParts(i, side) {
       const mode = side || OVER[i % OVER.length], skin = SKIN[(i * 3) % SKIN.length];
@@ -377,10 +507,10 @@
       const el = $('side-greeting');
       if (!el || !el.querySelector('.gl')) return;
       measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
-      const cs = getComputedStyle(el), F = parseFloat(cs.fontSize);
-      const L = parseFloat(cs.lineHeight) || F * 1.1;
-      measureCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       el.querySelectorAll('.gl').forEach((gl) => {
+        const cs = getComputedStyle(gl), F = parseFloat(cs.fontSize);
+        const L = parseFloat(cs.lineHeight) || F * 1.1;
+        measureCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
         const m = measureCtx.measureText(gl.querySelector('.gc').textContent);
         const half = (L - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2;
         const base = half + m.fontBoundingBoxAscent;
@@ -394,30 +524,36 @@
         gl.style.setProperty('--ay', y + 'px');
       });
     }
-    // A long name gets a smaller size so it still fits beside the page
+    // A long line gets a smaller size so it still fits beside the page (each line is sized on its own)
     function fitGreeting() {
       const el = $('side-greeting');
       if (!el) return;
-      el.style.fontSize = '';
+      const words = el.querySelectorAll('.gw');
+      words.forEach((w) => { w.style.fontSize = ''; });
       if (!window.matchMedia('(min-width: 900px)').matches) return;
       const avail = el.clientWidth;
-      let widest = 0;
-      el.querySelectorAll('.gw').forEach((w) => { const r = document.createRange(); r.selectNodeContents(w); widest = Math.max(widest, r.getBoundingClientRect().width); });
-      if (avail && widest > avail) el.style.fontSize = Math.max(parseFloat(getComputedStyle(el).fontSize) * avail / widest * 0.96, 26) + 'px';
+      words.forEach((w) => {
+        const r = document.createRange(); r.selectNodeContents(w);
+        const width = r.getBoundingClientRect().width;
+        if (avail && width > avail) w.style.fontSize = Math.max(parseFloat(getComputedStyle(w).fontSize) * avail / width * 0.96, 24) + 'px';
+      });
     }
     const refreshGreeting = () => { fitGreeting(); placeKids(); };
     window.addEventListener('resize', refreshGreeting);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshGreeting);
+    // "Line one|Line two": each part is its own line on desktop
     function setGreeting(text) {
       const el = $('side-greeting');
       el.replaceChildren();
-      el.setAttribute('aria-label', text);
+      const lines = String(text).split('|');
+      el.setAttribute('aria-label', lines.join(' '));
       let n = 0;
       const isLetter = (ch) => /\p{L}/u.test(ch);
-      const total = [...String(text)].filter(isLetter).length;
-      String(text).split(' ').forEach((word, wi, words) => {
+      const total = [...lines.join('')].filter(isLetter).length;
+      lines.forEach((line, li) => {
         const w = document.createElement('span'); w.className = 'gw'; w.setAttribute('aria-hidden', 'true');
-        for (const ch of word) {
+        for (const ch of line) {
+          if (ch === ' ') { w.append(document.createTextNode(' ')); continue; }
           if (!isLetter(ch)) { const pn = document.createElement('span'); pn.className = 'gp'; pn.textContent = ch; w.append(pn); continue; }
           const l = document.createElement('span'); l.className = 'gl';
           const parts = peekParts(n, n === 0 ? 'side-l' : n === total - 1 ? 'side-r' : '');
@@ -429,17 +565,30 @@
           l.append(back, c, front); w.append(l);
         }
         el.append(w);
-        if (wi < words.length - 1) el.append(' ');
+        if (li < lines.length - 1) el.append(' ');
       });
       refreshGreeting();
     }
 
-    // "Hello <first name>": the name set on the account, or the start of the email address if no name is set
+    // "Good morning, <first name>": the name set on the account, or the start of the email address if no name is set
     function greet(me) {
       let name = String(me.name || '').trim().split(/\s+/)[0];
       if (!name) name = String(me.email || '').split('@')[0].replace(/[._-]+/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
-      document.querySelector('.dash-title').textContent = name ? 'Hello, ' + name : 'Hello';
-      setGreeting(name ? 'Hello, ' + name : 'Hello');
+      const sal = salutation();
+      document.querySelector('.dash-title').textContent = name ? sal + ' ' + name : sal.replace(/,$/, '');
+      setGreeting(name ? sal + '|' + name : sal.replace(/,$/, ''));
+    }
+
+    // Acknowledgements that arrived since this browser last looked get a "New!" tag and a child popping up on the card
+    const newIds = new Set();
+    function markNew(list) {
+      const key = 'poshc-acks-seen';
+      let seen = null;
+      try { const v = localStorage.getItem(key); seen = v ? Number(v) : null; } catch { /* private mode */ }
+      const t = (a) => new Date(a.receivedAt).getTime() || 0;
+      if (seen !== null) for (const a of list) if (t(a) > seen) newIds.add(a.id);
+      const latest = list.reduce((m, a) => Math.max(m, t(a)), 0);
+      try { localStorage.setItem(key, String(Math.max(seen || 0, latest) || Date.now())); } catch { /* private mode */ }
     }
 
     async function load() {
@@ -455,6 +604,7 @@
       if (!res.ok || !res2.ok) { $('status').textContent = 'Something went wrong loading records.'; return; }
       all = (await res.json()).enquiries;
       acks = (await res2.json()).acknowledgements;
+      markNew(acks);
       render(); show('list'); listLoaded = true;
       if (window.openEditorFromHash) window.openEditorFromHash();
       fetch('/api/admin/me', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(m => { if (m) greet(m); }).catch(() => {});
@@ -472,7 +622,7 @@
     async function refreshAcks() {
       try {
         const r = await fetch('/api/admin/acknowledgements', { credentials: 'same-origin' });
-        if (r.ok) { acks = (await r.json()).acknowledgements; if (tab === 'ack') render(); }
+        if (r.ok) { acks = (await r.json()).acknowledgements; markNew(acks); if (tab === 'ack') render(); }
       } catch { /* keep what is on screen */ }
     }
 
@@ -537,11 +687,19 @@
       $('count').textContent = `${rows.length} of ${acks.length}`;
       const box = $('acks'); box.replaceChildren();
       if (!rows.length) {
-        const p = document.createElement('p'); p.textContent = acks.length ? 'No matches.' : 'No acknowledgements yet.';
-        box.append(p); return;
+        if (acks.length) { const p = document.createElement('p'); p.textContent = 'No matches.'; box.append(p); return; }
+        const empty = document.createElement('div'); empty.className = 'empty-state';
+        empty.innerHTML = '<span class="empty-kid">' + peekOverSvg(3) + '</span><p class="empty-title">It\u2019s quiet today. Enjoy it!</p><p class="empty-sub">New acknowledgements will show up here.</p>';
+        box.append(empty); return;
       }
       for (const a of rows) {
         const el = document.createElement('article'); el.className = 'enquiry';
+        if (newIds.has(a.id)) {
+          el.classList.add('is-new');
+          const kid = document.createElement('span'); kid.className = 'card-kid'; kid.innerHTML = peekOverSvg(Number(String(a.id).replace(/\D/g, '').slice(-3)) || 1);
+          const pill = document.createElement('span'); pill.className = 'new-pill'; pill.textContent = 'New!';
+          el.append(kid, pill);
+        }
         const h = document.createElement('h3'); h.textContent = a.familyName;
         const when = document.createElement('div'); when.className = 'when';
         when.textContent = (SERVICES[a.service] || 'General') + (a.receivedAt ? ' \u00b7 ' + new Date(a.receivedAt).toLocaleString() : '');
@@ -687,13 +845,13 @@
     }
     function snapshot(el) { return el.innerHTML; }
 
-    async function putSection(s) {
+    async function putSection(s, quiet) {
       s.status.textContent = 'Saving…';
       const res = await fetch('/api/admin/content?key=' + encodeURIComponent(s.key), {
         method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ html: s.el.innerHTML }),
       });
-      if (res.ok) { try { const o = await res.clone().json(); editedMeta[s.key] = o; showMeta(s, o); } catch { /* keep the old line */ } s.orig = snapshot(s.el); s.dirty = false; s.bar.classList.remove('dirty'); s.status.textContent = 'Saved ✓ It is live now'; updateEditStatus(); setTimeout(() => { if (!s.dirty) s.bar.hidden = true; }, 2500); return true; }
+      if (res.ok) { try { const o = await res.clone().json(); editedMeta[s.key] = o; showMeta(s, o); } catch { /* keep the old line */ } s.orig = snapshot(s.el); s.dirty = false; s.bar.classList.remove('dirty'); s.status.textContent = 'Saved ✓ It is live now'; updateEditStatus(); setTimeout(() => { if (!s.dirty) s.bar.hidden = true; }, 2500); if (!quiet) celebrate('Saved!'); return true; }
       let msg = 'Could not save'; try { msg = (await res.json()).error || msg; } catch {}
       s.status.textContent = msg; return false;
     }
@@ -701,9 +859,10 @@
       const todo = sections.filter(s => s.dirty);
       $('save-all').disabled = true;
       let failed = 0;
-      for (const s of todo) if (!(await putSection(s))) failed++;
+      for (const s of todo) if (!(await putSection(s, true))) failed++;
       $('edit-status').textContent = failed ? `${failed} section${failed > 1 ? 's' : ''} could not be published. See the red messages.` : 'Published ✓ Your changes are live';
       if (failed) $('save-all').disabled = false;
+      else if (todo.length) celebrate('Published!');
     }
 
     // "Last edited by <name> on <date>" under each section
